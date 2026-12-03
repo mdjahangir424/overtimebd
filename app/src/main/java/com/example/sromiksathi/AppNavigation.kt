@@ -131,7 +131,7 @@ import com.example.sromiksathi.notifications.NotificationHistoryRepository
 import com.example.sromiksathi.ui.viewmodel.MainDataBundle
 import com.example.sromiksathi.ui.viewmodel.MainViewModel
 import com.example.sromiksathi.ui.viewmodel.UiState
-import com.example.ui.theme.SromikSathiTheme
+import com.example.ui.theme.OvertimeBDTheme
 import com.example.ui.theme.ThemeMode
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -168,7 +168,7 @@ private data class BottomNavTab(
 )
 
 @Composable
-fun SromikSathiAppRoot(initialFirebaseState: FirebaseInitResult? = null) {
+fun OvertimeBDAppRoot(initialFirebaseState: FirebaseInitResult? = null) {
     val context = LocalContext.current
     val settingsRepo = remember { SettingsRepository(context.applicationContext) }
     val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -178,7 +178,7 @@ fun SromikSathiAppRoot(initialFirebaseState: FirebaseInitResult? = null) {
         mutableStateOf(initialFirebaseState ?: FirebaseBootstrap.ensureInitialized(context.applicationContext))
     }
 
-    SromikSathiTheme(themeMode = settings.themeMode) {
+    OvertimeBDTheme(themeMode = settings.themeMode) {
         when (val fbState = firebaseState) {
             is FirebaseInitResult.ConfigurationError -> {
                 FirebaseConfigErrorScreen(
