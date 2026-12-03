@@ -61,7 +61,7 @@ private val DarkColorScheme = darkColorScheme(
     outline = DarkOutline
 )
 
-val SromikShapes = Shapes(
+val OvertimeBDShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
@@ -74,7 +74,7 @@ enum class ThemeMode {
 }
 
 @Composable
-fun SromikSathiTheme(
+fun OvertimeBDTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
@@ -87,7 +87,7 @@ fun SromikSathiTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = SromikTypography,
-        shapes = SromikShapes,
+        shapes = OvertimeBDShapes,
         content = content
     )
 }
