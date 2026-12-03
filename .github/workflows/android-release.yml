@@ -1,4 +1,4 @@
-name: Android APK & AAB Build
+name: Overtime BD Android APK & AAB Build
 
 on:
   workflow_dispatch:
@@ -10,11 +10,6 @@ on:
     branches:
       - main
       - master
-      - feature/guest-mode-on-demand-google-signin
-      - feature/home-google-signin-entry
-      - feature/finance-pro-ui
-      - feature/notification-center
-      - feature/notification-cloud-sync
 
 jobs:
   build:
@@ -59,10 +54,10 @@ jobs:
           echo "Debug keystore fingerprints:"
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:'
 
-      - name: Upload debug keystore for one-time setup
+      - name: Upload Overtime BD debug keystore for one-time setup
         uses: actions/upload-artifact@v4
         with:
-          name: sromik-sathi-debug-keystore
+          name: overtime-bd-debug-keystore
           path: debug.keystore
           if-no-files-found: error
 
@@ -80,7 +75,7 @@ jobs:
             echo "restored_from_secret=false" >> "$GITHUB_OUTPUT"
             echo "Using the committed app/google-services.json."
           else
-            echo "::error::Missing Firebase configuration. Add GOOGLE_SERVICES_JSON_BASE64 or commit app/google-services.json."
+            echo "::error::Missing Firebase configuration. Add Overtime BD's GOOGLE_SERVICES_JSON_BASE64 secret or app/google-services.json."
             exit 1
           fi
           python3 - <<'PY'
@@ -90,21 +85,25 @@ jobs:
           clients = config.get("client", [])
           package_names = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in clients]
           oauth_types = sorted({o.get("client_type") for c in clients for o in c.get("oauth_client", [])})
+          print("Firebase project:", config.get("project_info", {}).get("project_id"))
           print("Firebase package names:", package_names)
           print("OAuth client types present:", oauth_types)
           if "com.jannasoft.overtimebd" not in package_names:
-              raise SystemExit("Firebase config does not contain the app package name.")
+              raise SystemExit("Firebase config does not contain the Overtime BD package name com.jannasoft.overtimebd.")
+          if not config.get("project_info", {}).get("project_id"):
+              raise SystemExit("Firebase config is missing project_info.project_id.")
           PY
+
       - name: Run unit tests
         run: gradle :app:testDebugUnitTest
 
       - name: Build signed Debug APK
         run: gradle :app:assembleDebug
 
-      - name: Upload Debug APK artifact
+      - name: Upload Overtime BD Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sromik-sathi-debug-apk
+          name: overtime-bd-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
@@ -119,7 +118,7 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD secret not set; skipping Release APK/AAB build."
+            echo "::notice::Release signing secrets are not set; skipping Release APK/AAB build."
           fi
 
       - name: Decode release upload keystore
@@ -137,19 +136,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle :app:assembleRelease :app:bundleRelease
 
-      - name: Upload Release APK artifact
+      - name: Upload Overtime BD Release APK artifact
         if: steps.release_secrets.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: sromik-sathi-release-apk
+          name: overtime-bd-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
-      - name: Upload Play Store Release AAB artifact
+      - name: Upload Overtime BD Play Store Release AAB artifact
         if: steps.release_secrets.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: sromik-sathi-release-aab
+          name: overtime-bd-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
