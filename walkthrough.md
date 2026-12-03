@@ -2,7 +2,7 @@
 
 ## Security Summary
 
-This audit reviewed Sromik Sathi (native Android Kotlin/Compose + Firebase Auth + Cloud Firestore) across authentication, multi-tenant data isolation, Firestore security rules, financial/ledger math, JSON backup & restore, PDF reporting, logging/PII hygiene, and Android production readiness.
+This audit reviewed Overtime BD (native Android Kotlin/Compose + Firebase Auth + Cloud Firestore) across authentication, multi-tenant data isolation, Firestore security rules, financial/ledger math, JSON backup & restore, PDF reporting, logging/PII hygiene, and Android production readiness.
 
 ### Critical & High Fixes Implemented
 1. **Atomic Account Deletion Rollback & Re-Authentication Guard** (`/app/src/main/java/com/example/sromiksathi/data/repository/BackupRepository.kt`, `/app/src/main/java/com/example/sromiksathi/data/repository/AuthHelper.kt`, `/app/src/main/java/com/example/sromiksathi/AppNavigation.kt`)

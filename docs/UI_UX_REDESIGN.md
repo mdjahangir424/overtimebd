@@ -1,4 +1,4 @@
-# Sromik Sathi — Premium Finance UI/UX Redesign
+# Overtime BD — Premium Finance UI/UX Redesign
 
 ## Approved direction
 - Style: Premium Blue Finance (Style A)

@@ -9,7 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.sromiksathi.SromikSathiAppRoot
+import com.example.sromiksathi.OvertimeBDAppRoot
 import com.example.sromiksathi.core.datastore.SettingsRepository
 import com.example.sromiksathi.core.firebase.FirebaseBootstrap
 import com.example.sromiksathi.notifications.ReminderPlanner
@@ -35,7 +35,7 @@ class MainActivity : FragmentActivity() {
         val firebaseInitResult = FirebaseBootstrap.ensureInitialized(applicationContext)
         enableEdgeToEdge()
         setContent {
-            SromikSathiAppRoot(initialFirebaseState = firebaseInitResult)
+            OvertimeBDAppRoot(initialFirebaseState = firebaseInitResult)
         }
     }
 
