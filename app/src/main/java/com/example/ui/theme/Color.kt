@@ -6,25 +6,25 @@ import androidx.compose.ui.graphics.Color
 // Keep these public names stable: existing screens and charts reference them.
 
 // Brand palette
-val OvertimeBluePrimary = Color(0xFF2563EB) // Premium finance blue
-val OvertimeBlueOnPrimary = Color(0xFFFFFFFF)
-val OvertimeBlueContainer = Color(0xFFDBEAFE)
-val OvertimeBlueOnContainer = Color(0xFF1E3A8A)
+val SromikGreenPrimary = Color(0xFF2563EB) // Premium finance blue
+val SromikGreenOnPrimary = Color(0xFFFFFFFF)
+val SromikGreenContainer = Color(0xFFDBEAFE)
+val SromikGreenOnContainer = Color(0xFF1E3A8A)
 
-val OvertimeNavySecondary = Color(0xFF111C2E) // Executive navy
-val OvertimeNavyOnSecondary = Color(0xFFFFFFFF)
-val OvertimeNavyContainer = Color(0xFFE2E8F0)
-val OvertimeNavyOnContainer = Color(0xFF111C2E)
+val SromikBlueSecondary = Color(0xFF111C2E) // Executive navy
+val SromikBlueOnSecondary = Color(0xFFFFFFFF)
+val SromikBlueContainer = Color(0xFFE2E8F0)
+val SromikBlueOnContainer = Color(0xFF111C2E)
 
-val OvertimeSkyTertiary = Color(0xFF0EA5E9) // Supporting sky accent
-val OvertimeSkyOnTertiary = Color(0xFFFFFFFF)
-val OvertimeSkyContainer = Color(0xFFE0F2FE)
-val OvertimeSkyOnContainer = Color(0xFF0C4A6E)
+val SromikAmberTertiary = Color(0xFF0EA5E9) // Supporting sky accent
+val SromikAmberOnTertiary = Color(0xFFFFFFFF)
+val SromikAmberContainer = Color(0xFFE0F2FE)
+val SromikAmberOnContainer = Color(0xFF0C4A6E)
 
-val OvertimeError = Color(0xFFDC2626)
-val OvertimeOnError = Color(0xFFFFFFFF)
-val OvertimeErrorContainer = Color(0xFFFEE2E2)
-val OvertimeOnErrorContainer = Color(0xFF7F1D1D)
+val SromikError = Color(0xFFDC2626)
+val SromikOnError = Color(0xFFFFFFFF)
+val SromikErrorContainer = Color(0xFFFEE2E2)
+val SromikOnErrorContainer = Color(0xFF7F1D1D)
 
 // Light surfaces
 val LightBackground = Color(0xFFF8FAFC)
