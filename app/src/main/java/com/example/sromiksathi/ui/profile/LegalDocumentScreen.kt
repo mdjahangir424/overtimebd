@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.sromiksathi.core.localization.AppLanguage
 
-private const val LEGAL_BASE_URL = "https://mdjahangir424.github.io/SROMIK-SATHI/"
+private const val LEGAL_BASE_URL = "https://mdjahangir424.github.io/overtimebd/"
 
 private data class LegalDocument(val titleBn: String, val titleEn: String, val fileName: String)
 
