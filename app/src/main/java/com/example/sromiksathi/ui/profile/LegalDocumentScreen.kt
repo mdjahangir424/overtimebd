@@ -58,15 +58,35 @@ fun LegalDocumentScreen(
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val target = request.url
-                    if (target.scheme == "https" && target.host == "mdjahangir424.github.io") {
-                        return false
-                    }
+
+                    // Only allow the four published legal documents and their
+                    // landing page to navigate inside this JavaScript-enabled WebView.
+                    val trustedLegalPaths = setOf(
+                        "/overtimebd/",
+                        "/overtimebd/index.html",
+                        "/overtimebd/privacy-policy.html",
+                        "/overtimebd/terms.html",
+                        "/overtimebd/disclaimer.html",
+                        "/overtimebd/delete-account.html"
+                    )
+                    val isTrustedLegalPage =
+                        target.scheme == "https" &&
+                        target.host == "mdjahangir424.github.io" &&
+                        (target.port == -1 || target.port == 443) &&
+                        target.userInfo == null &&
+                        target.path in trustedLegalPaths
+
+                    if (isTrustedLegalPage) return false
+
                     if (target.scheme == "mailto") {
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_SENDTO, target))
                         }
                         return true
                     }
+
+                    // Open external web links outside this WebView. Block every
+                    // other scheme (including file:, javascript: and intent:).
                     if (target.scheme == "https" || target.scheme == "http") {
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_VIEW, target))
