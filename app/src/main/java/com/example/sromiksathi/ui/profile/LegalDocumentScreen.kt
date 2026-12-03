@@ -47,8 +47,11 @@ fun LegalDocumentScreen(
     val context = LocalContext.current
     val webView = remember(url) {
         WebView(context).apply {
-            settings.javaScriptEnabled = false
-            settings.domStorageEnabled = false
+            // The hosted legal pages use a small local script for the BN/EN
+            // switch and localStorage to remember the user's language choice.
+            // Keep this WebView restricted to the trusted legal-pages host below.
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW

@@ -40,10 +40,18 @@
     <li>প্রোফাইল: নাম, ফোন নম্বর, কারখানার নাম ও অবস্থান, পদবি, কর্মচারী আইডি, গ্রেড (আপনি যা লিখবেন)।</li>
     <li>আর্থিক ও কাজের রেকর্ড: বেতন, ওভারটাইম, হাজিরা, দোকানের বাকি, ধার-দেনা, ব্যক্তিগত আয় ও খরচ এবং আপনার লেখা নোট।</li>
     <li>দোকান বা ধারের পক্ষের নাম, ফোন নম্বর ও ঠিকানা (আপনি যোগ করলে)।</li>
-    <li>নোটিফিকেশনের ইতিহাস।</li>
+    <li>নোটিফিকেশনের ইতিহাস—ডিভাইসে সংরক্ষিত থাকে এবং Google অ্যাকাউন্টে সাইন-ইন করা থাকলে Firebase অ্যাকাউন্টের সঙ্গে সিঙ্ক হয়। গেস্ট মোডে এটি ডিভাইসেই থাকে, যতক্ষণ না সাইন-ইন করে সিঙ্ক চালু হয়।</li>
   </ul>
-  <h3>আপনার ডিভাইসে থাকা সেটিংস</h3>
-  <p>ভাষা, থিম, রিমাইন্ডারের পছন্দ এবং অ্যাপ লকের তথ্য (পিনের হ্যাশ ও ফিঙ্গারপ্রিন্ট চালু আছে কি না) শুধু আপনার ডিভাইসে সংরক্ষিত থাকে। ফিঙ্গারপ্রিন্টের তথ্য অ্যাপ পায় না; যাচাই করে আপনার ফোনের অপারেটিং সিস্টেম। অ্যাপ ক্র্যাশ করলে একটি সংক্ষিপ্ত ত্রুটি-বার্তা শুধু আপনার ডিভাইসে রাখা হয়।</p>
+  <h3>আপনার ডিভাইসে থাকা সেটিংস ও তথ্য</h3>
+  <p>নিচের তথ্যগুলো অ্যাপের স্থানীয় ডেটা হিসেবে আপনার ডিভাইসে সংরক্ষিত থাকে; এগুলো আপনার Firebase অ্যাকাউন্টে আপলোড করা হয় না:</p>
+  <ul>
+    <li>ভাষা, থিম এবং লেখার আকারের পছন্দ।</li>
+    <li>রিমাইন্ডার চালু/বন্ধ, নোটিফিকেশনের সাউন্ড ও ভাইব্রেশন এবং লক স্ক্রিনে টাকার অঙ্ক দেখানোর পছন্দ।</li>
+    <li>বেতন দেওয়ার দিন, হিসাবের মাস শুরুর দিন এবং অ্যাপ লকের সেটিংস (PIN-এর হ্যাশ, ফিঙ্গারপ্রিন্ট আনলক চালু আছে কি না এবং স্বয়ংক্রিয় লকের সময়)।</li>
+    <li>আপনার যোগ করা জরুরি যোগাযোগের নাম, সম্পর্ক ও ফোন নম্বর।</li>
+    <li>অ্যাপের সাম্প্রতিক কার্যক্রমের সংক্ষিপ্ত ইতিহাস এবং ক্র্যাশ হলে তৈরি হওয়া সংক্ষিপ্ত ত্রুটি-বার্তা।</li>
+  </ul>
+  <p>ফিঙ্গারপ্রিন্টের বায়োমেট্রিক তথ্য অ্যাপ পায় না; যাচাই করে আপনার ফোনের অপারেটিং সিস্টেম।</p>
   <h3>আমরা যা সংগ্রহ করি না</h3>
   <p>অবস্থান, ক্যামেরা, মাইক্রোফোন, কন্টাক্ট তালিকা বা বিজ্ঞাপনের আইডি আমরা সংগ্রহ করি না। অ্যাপে কোনো বিজ্ঞাপন বা তৃতীয় পক্ষের অ্যানালিটিক্স নেই।</p>
 </section>
@@ -99,10 +107,18 @@
     <li>Profile: name, phone number, factory name and location, designation, employee ID and grade (whatever you choose to enter).</li>
     <li>Financial and work records: salary, overtime, attendance, shop credit, loans, personal income and expenses, and notes you write.</li>
     <li>Names, phone numbers and addresses of shops or loan parties, if you add them.</li>
-    <li>Notification history.</li>
+    <li>Notification history, stored on your device and synchronized to your Firebase account when you use a signed-in Google account. Guest-mode history stays on the device until you sign in and synchronization is enabled.</li>
   </ul>
-  <h3>Settings kept on your device</h3>
-  <p>Language, theme, reminder preferences and app-lock data (a hash of your PIN and whether fingerprint unlock is on) stay on your device only. The app never receives your fingerprint; your phone's operating system verifies it. If the app crashes, a short error message is kept on the device only.</p>
+  <h3>Settings and information kept on your device</h3>
+  <p>The following information is stored locally on your device and is not uploaded to your Firebase account:</p>
+  <ul>
+    <li>Language, theme and font-size preferences.</li>
+    <li>Reminder toggles, notification sound and vibration preferences, and whether amounts may appear on the lock screen.</li>
+    <li>Salary payment day, financial month start day and app-lock settings (a hash of your PIN, whether biometric unlock is enabled, and the auto-lock timeout).</li>
+    <li>The emergency contact name, relationship and phone number you enter.</li>
+    <li>A brief recent account-activity history and a short diagnostic message if the app crashes.</li>
+  </ul>
+  <p>The app never receives your fingerprint or biometric data; your phone's operating system performs the verification.</p>
   <h3>What we do not collect</h3>
   <p>We do not collect location, camera, microphone, contacts or advertising IDs. The app has no ads and no third-party analytics.</p>
 </section>
