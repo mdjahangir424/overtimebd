@@ -22,7 +22,7 @@ enum class FontSizePreference { SMALL, MEDIUM, LARGE }
 
 data class AppSettings(
     val language: AppLanguage = AppLanguage.BN,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val dailyOtReminderEnabled: Boolean = false,
     val salaryReminderEnabled: Boolean = true,
     val shopDueReminderEnabled: Boolean = true,
@@ -67,7 +67,7 @@ class SettingsRepository(private val context: Context) {
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data.map { prefs ->
         val lang = AppLanguage.entries.firstOrNull { it.name == prefs[Keys.LANGUAGE] } ?: AppLanguage.BN
-        val theme = ThemeMode.entries.firstOrNull { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.SYSTEM
+        val theme = ThemeMode.entries.firstOrNull { it.name == prefs[Keys.THEME_MODE] } ?: ThemeMode.LIGHT
         val fontSize = FontSizePreference.entries.firstOrNull { it.name == prefs[Keys.FONT_SIZE] }
             ?: FontSizePreference.MEDIUM
         AppSettings(
