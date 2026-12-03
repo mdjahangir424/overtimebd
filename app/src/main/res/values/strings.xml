@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Overtime BD</string>
+    <string name="app_subtitle">Overtime BD — Garment Worker Companion</string>
+    <string name="notification_channel_name">Overtime BD রিমাইন্ডার</string>
+    <string name="notification_channel_desc">দোকানের বাকি, ধার পরিশোধ, বেতন ও ওভারটাইম রিমাইন্ডার</string>
+    <string name="disclaimer_non_official">দাবিত্যাগ: Overtime BD কোনো সরকারি, ন্যূনতম মজুরি বোর্ড বা বিজিএমইএ (BGMEA) অনুমোদিত বা অফিশিয়াল অ্যাপ নয়।</string>
+</resources>

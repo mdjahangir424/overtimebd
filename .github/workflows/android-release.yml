@@ -1,0 +1,162 @@
+name: Android APK & AAB Build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - master
+  push:
+    branches:
+      - main
+      - master
+      - feature/guest-mode-on-demand-google-signin
+      - feature/home-google-signin-entry
+      - feature/finance-pro-ui
+      - feature/notification-center
+      - feature/notification-cloud-sync
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Ensure debug keystore exists
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          echo "Debug keystore fingerprints:"
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:'
+
+      - name: Upload debug keystore for one-time setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: sromik-sathi-debug-keystore
+          path: debug.keystore
+          if-no-files-found: error
+
+      - name: Restore and verify Firebase google-services.json
+        id: firebase_config
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          mkdir -p app
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n ' | base64 -d > app/google-services.json
+            echo "restored_from_secret=true" >> "$GITHUB_OUTPUT"
+            echo "Using the latest google-services.json from repository secret."
+          elif [ -f app/google-services.json ]; then
+            echo "restored_from_secret=false" >> "$GITHUB_OUTPUT"
+            echo "Using the committed app/google-services.json."
+          else
+            echo "::error::Missing Firebase configuration. Add GOOGLE_SERVICES_JSON_BASE64 or commit app/google-services.json."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path("app/google-services.json").read_text())
+          clients = config.get("client", [])
+          package_names = [c.get("client_info", {}).get("android_client_info", {}).get("package_name") for c in clients]
+          oauth_types = sorted({o.get("client_type") for c in clients for o in c.get("oauth_client", [])})
+          print("Firebase package names:", package_names)
+          print("OAuth client types present:", oauth_types)
+          if "com.jannasoft.overtimebd" not in package_names:
+              raise SystemExit("Firebase config does not contain the app package name.")
+          PY
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest
+
+      - name: Build signed Debug APK
+        run: gradle :app:assembleDebug
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sromik-sathi-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Check release signing secrets
+        id: release_secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD secret not set; skipping Release APK/AAB build."
+          fi
+
+      - name: Decode release upload keystore
+        if: steps.release_secrets.outputs.enabled == 'true'
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > my-upload-key.jks
+
+      - name: Build signed Release APK and Play Store AAB
+        if: steps.release_secrets.outputs.enabled == 'true'
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease :app:bundleRelease
+
+      - name: Upload Release APK artifact
+        if: steps.release_secrets.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sromik-sathi-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload Play Store Release AAB artifact
+        if: steps.release_secrets.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sromik-sathi-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Clean up temporary secret files
+        if: always()
+        run: |
+          rm -f my-upload-key.jks
+          if [ "${{ steps.firebase_config.outputs.restored_from_secret }}" = "true" ]; then
+            rm -f app/google-services.json
+          fi

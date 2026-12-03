@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Garment worker profile and current salary slip configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "factoryName": { "type": "string" },
+        "factoryLocation": { "type": "string" },
+        "designation": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "joiningDate": { "type": "string" },
+        "salaryGrade": { "type": "string" },
+        "basicSalary": { "type": "number" },
+        "houseRentAllowance": { "type": "number" },
+        "medicalAllowance": { "type": "number" },
+        "conveyanceAllowance": { "type": "number" },
+        "foodAllowance": { "type": "number" },
+        "dearnessAllowance": { "type": "number" },
+        "otherAllowance": { "type": "number" },
+        "dailyOtLimitHours": { "type": "number" },
+        "monthlyOtLimitHours": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "fullName", "basicSalary", "createdAt", "updatedAt"]
+    },
+    "SalaryRecord": {
+      "title": "SalaryRecord",
+      "description": "Historical monthly salary record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "effectiveDate": { "type": "string" },
+        "structureYear": { "type": "string" },
+        "grade": { "type": "string" },
+        "basicSalary": { "type": "number" },
+        "houseRentAllowance": { "type": "number" },
+        "medicalAllowance": { "type": "number" },
+        "conveyanceAllowance": { "type": "number" },
+        "foodAllowance": { "type": "number" },
+        "dearnessAllowance": { "type": "number" },
+        "otherAllowance": { "type": "number" },
+        "otHours": { "type": "number" },
+        "otEarnings": { "type": "number" },
+        "bonus": { "type": "number" },
+        "deductions": { "type": "number" },
+        "estimatedNetSalary": { "type": "number" },
+        "actualSlipSalary": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["ESTIMATED", "UNPAID", "PARTIAL", "PAID"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "effectiveDate", "basicSalary", "estimatedNetSalary", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "OvertimeRecord": {
+      "title": "OvertimeRecord",
+      "description": "Daily overtime entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "hours": { "type": "integer" },
+        "minutes": { "type": "integer" },
+        "totalMinutes": { "type": "integer" },
+        "hourlyRate": { "type": "number" },
+        "earnings": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "monthKey", "hours", "minutes", "totalMinutes", "hourlyRate", "earnings", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance status and work note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "WEEKLY_HOLIDAY", "FESTIVAL_HOLIDAY", "LEAVE"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "monthKey", "status", "createdAt", "updatedAt"]
+    },
+    "ShopAccount": {
+      "title": "ShopAccount",
+      "description": "Local grocery shop credit account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "shopkeeperName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "address": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopName", "openingBalance", "currentBalance", "createdAt", "updatedAt"]
+    },
+    "ShopTransaction": {
+      "title": "ShopTransaction",
+      "description": "Purchase or payment transaction for a shop credit account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "txType": { "type": "string", "enum": ["PURCHASE", "PAYMENT"] },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingDelta": { "type": "number" },
+        "notes": { "type": "string" },
+        "auditTrail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "shopName", "txType", "date", "monthKey", "totalAmount", "paidAmount", "remainingDelta", "createdAt", "updatedAt"]
+    },
+    "PersonalLoan": {
+      "title": "PersonalLoan",
+      "description": "Personal money lent or borrowed record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "loanType": { "type": "string", "enum": ["LENT", "BORROWED"] },
+        "personName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "principalAmount": { "type": "number" },
+        "interestAmount": { "type": "number" },
+        "repaidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "loanDate": { "type": "string" },
+        "expectedReturnDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "PARTIAL", "SETTLED"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "loanType", "personName", "principalAmount", "interestAmount", "repaidAmount", "remainingAmount", "loanDate", "status", "createdAt", "updatedAt"]
+    },
+    "LoanTransaction": {
+      "title": "LoanTransaction",
+      "description": "Repayment entry for a personal loan.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "loanId": { "type": "string" },
+        "loanType": { "type": "string", "enum": ["LENT", "BORROWED"] },
+        "personName": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "loanId", "loanType", "personName", "amount", "date", "createdAt", "updatedAt"]
+    },
+    "IncomeRecord": {
+      "title": "IncomeRecord",
+      "description": "Personal income transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["SALARY", "OVERTIME", "BONUS", "OTHER"] },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "title", "amount", "date", "monthKey", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Personal expense transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["FOOD", "RENT", "TRANSPORT", "FAMILY", "SHOPPING", "MEDICAL", "EDUCATION", "MOBILE", "OTHER"] },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "title", "amount", "date", "monthKey", "createdAt", "updatedAt"]
+    },
+    "NotificationPreference": {
+      "title": "NotificationPreference",
+      "description": "Scheduled reminder record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "reminderType": { "type": "string" },
+        "title": { "type": "string" },
+        "scheduledDate": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reminderType", "title", "enabled", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Configurable wage board salary structures and application settings.",
+      "type": "object",
+      "properties": {
+        "configType": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["configType", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and current salary configuration for a garment worker."
+    },
+    "/users/{userId}/salary_records/{recordId}": {
+      "schema": { "$ref": "#/entities/SalaryRecord" },
+      "description": "Historical monthly salary records owned by the user."
+    },
+    "/users/{userId}/overtime_records/{recordId}": {
+      "schema": { "$ref": "#/entities/OvertimeRecord" },
+      "description": "Daily overtime records owned by the user."
+    },
+    "/users/{userId}/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records owned by the user."
+    },
+    "/users/{userId}/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/ShopAccount" },
+      "description": "Shop credit accounts owned by the user."
+    },
+    "/users/{userId}/shop_transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/ShopTransaction" },
+      "description": "Shop purchase and payment ledger entries owned by the user."
+    },
+    "/users/{userId}/personal_loans/{loanId}": {
+      "schema": { "$ref": "#/entities/PersonalLoan" },
+      "description": "Personal lending and borrowing records owned by the user."
+    },
+    "/users/{userId}/loan_transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LoanTransaction" },
+      "description": "Loan repayment entries owned by the user."
+    },
+    "/users/{userId}/income_records/{recordId}": {
+      "schema": { "$ref": "#/entities/IncomeRecord" },
+      "description": "Personal income records owned by the user."
+    },
+    "/users/{userId}/expense_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Personal expense records owned by the user."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationPreference" },
+      "description": "User reminder preferences and logs."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global wage structure and app settings (read by signed-in users, admin-only write)."
+    }
+  }
+}

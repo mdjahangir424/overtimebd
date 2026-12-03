@@ -1,0 +1,6 @@
+{
+  "name": "Overtime BD",
+  "description": "বাংলাদেশের গার্মেন্টস শ্রমিকদের বেতন, ওভারটাইম, হাজিরা, দোকানের বাকি, ধার-দেনা ও আয়-ব্যয় হিসাব রাখার নির্ভরযোগ্য অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
