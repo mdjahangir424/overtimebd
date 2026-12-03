@@ -138,7 +138,21 @@ APK সাধারণত এখানে পাওয়া যাবে:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Release build-এর জন্য প্রকল্পের signing configuration অনুযায়ী upload keystore এবং নিরাপদভাবে সরবরাহ করা signing credentials প্রয়োজন। এগুলো source code-এ hard-code করবেন না।
+### Signed Release APK and Play Store AAB
+
+GitHub Actions workflow Release APK এবং Play Store AAB তৈরি করে। Release build চালু করতে repository-এর **Settings → Secrets and variables → Actions**-এ নিচের তিনটি repository secret যোগ করুন:
+
+| Secret name | Value |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | Upload keystore (`.jks`) ফাইলের Base64-encoded সম্পূর্ণ content |
+| `STORE_PASSWORD` | Keystore তৈরির সময় দেওয়া store password |
+| `KEY_PASSWORD` | `upload` alias-এর key password |
+
+Keystore-টি `upload` alias দিয়ে তৈরি হতে হবে, কারণ Gradle signing configuration এই alias ব্যবহার করে। Keystore এবং password নিরাপদে backup রাখুন; এগুলো repository-তে commit করবেন না এবং কারও সঙ্গে share করবেন না।
+
+তিনটি secret সংরক্ষণের পর workflow নতুন commit push হলে স্বয়ংক্রিয়ভাবে চলবে। GitHub-এর **Actions → Overtime BD Android APK & AAB Build → Run workflow** থেকেও `main` branch নির্বাচন করে manually চালানো যায়।
+
+সফল run-এর Artifacts থেকে `overtime-bd-release-apk` এবং `overtime-bd-release-aab` ডাউনলোড করা যাবে। Google Play Console-এ প্রকাশের জন্য AAB ব্যবহার করুন। Play App Signing চালু করে upload key-টি নিরাপদে সংরক্ষণ করুন।
 
 ## 🔔 Notification Center: data and sync
 
