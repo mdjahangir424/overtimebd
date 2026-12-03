@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Sromik Sathi"
+rootProject.name = "Overtime BD"
 
 include(":app")
