@@ -24,8 +24,8 @@ sealed interface FirebaseInitResult {
 }
 
 object FirebaseBootstrap {
-    private const val TAG = "SromikSathiFirebase"
-    private const val CRASH_TAG = "SromikSathiCrash"
+    private const val TAG = "OvertimeBDFirebase"
+    private const val CRASH_TAG = "OvertimeBDCrash"
     private const val PREFS_NAME = "sromik_sathi_diagnostics"
     private const val KEY_LAST_CRASH = "last_uncaught_crash"
 
