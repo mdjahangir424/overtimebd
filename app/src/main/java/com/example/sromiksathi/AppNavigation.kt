@@ -842,7 +842,26 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
                             LegalDocumentScreen(
                                 document = document,
                                 language = settings.language,
-                                onBack = { navController.popBackStack() }
+                                themeMode = settings.themeMode,
+                                onBack = { navController.popBackStack() },
+                                onOpenHome = {
+                                    navController.navigate(Routes.HOME) {
+                                        popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onOpenContact = {
+                                    navController.navigate(Routes.ABOUT) { launchSingleTop = true }
+                                },
+                                onOpenDocument = { nextDocument ->
+                                    navController.navigate("legal/$nextDocument") { launchSingleTop = true }
+                                },
+                                onSetLanguage = { nextLanguage ->
+                                    scope.launch { SettingsRepository(context.applicationContext).setLanguage(nextLanguage) }
+                                },
+                                onSetThemeMode = { nextTheme ->
+                                    scope.launch { SettingsRepository(context.applicationContext).setThemeMode(nextTheme) }
+                                }
                             )
                         }
 
