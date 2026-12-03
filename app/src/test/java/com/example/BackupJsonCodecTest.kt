@@ -79,6 +79,13 @@ class BackupJsonCodecTest {
         assertEquals(true, history[0].second["isRead"])
     }
 
+    @Test
+    fun `parseBackupForRestore continues to accept legacy Sromik Sathi backups`() {
+        val parsed = BackupJsonCodec.parseBackupForRestore("""{"app":"Sromik Sathi"}""", targetUid = "legacy_user")
+        assertNotNull(parsed)
+        assertTrue(parsed.collections.isNotEmpty())
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `parseBackupForRestore rejects non-Overtime-BD JSON files`() {
         BackupJsonCodec.parseBackupForRestore("""{"app":"OtherApp"}""", targetUid = "u1")
