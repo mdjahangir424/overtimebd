@@ -345,6 +345,14 @@ class MainViewModel(
                 _snackbarMessage.value = "সঠিক ওভারটাইম সময় লিখুন (১ মিনিট - ২৪ ঘণ্টা)।"
                 return@launch
             }
+            // Several records can share a date, so the 24h cap must apply to the day's total.
+            val sameDayOtherMinutes = (dataState.value as? UiState.Success)?.data?.overtimeRecords
+                ?.filter { it.date == date && it.id != existingId }
+                ?.sumOf { it.totalMinutes } ?: 0
+            if (sameDayOtherMinutes + totalMin > 1440) {
+                _snackbarMessage.value = "একই তারিখে মোট ওভারটাইম ২৪ ঘণ্টার বেশি হতে পারে না।"
+                return@launch
+            }
             val p = profile ?: WorkerProfile()
             // Editing an existing record keeps its original hourly rate so a later pay change
             // does not silently rewrite old earnings. New records use the current profile rate.

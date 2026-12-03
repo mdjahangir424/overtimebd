@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.sromiksathi.data.repository.BackupJsonCodec
+import com.google.firebase.Timestamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -143,5 +144,34 @@ class BackupJsonCodecTest {
         assertEquals("exp_ok", expenses[0].first)
         // 1 duplicate shop + 2 invalid expense rows skipped
         assertEquals(3, parsed.skippedCount)
+    }
+
+    @Test
+    fun `export keeps createdAt and whole-number doubles through a restore round trip`() {
+        val json = BackupJsonCodec.buildExportJson(
+            uid = "user_alpha",
+            exportedAt = "03-12-2026",
+            profileData = null,
+            collectionDocs = mapOf(
+                "overtime_records" to listOf(
+                    "ot_1" to mapOf(
+                        "userId" to "user_alpha",
+                        "date" to "27-11-2026",
+                        "monthKey" to "2026-11",
+                        "hours" to 2,
+                        "minutes" to 0,
+                        "totalMinutes" to 120,
+                        "hourlyRate" to 100.0,
+                        "earnings" to 200.0,
+                        "createdAt" to Timestamp(1_700_000_000L, 5)
+                    )
+                )
+            )
+        )
+        assertTrue(json.contains("\"hourlyRate\": 100.0"))
+        val parsed = BackupJsonCodec.parseBackupForRestore(json, targetUid = "user_alpha")
+        val doc = parsed.collections.first { it.collection == "overtime_records" }.docs.single().second
+        assertEquals(Timestamp(1_700_000_000L, 5), doc["createdAt"])
+        assertEquals(100.0, doc["hourlyRate"] as Double, 0.001)
     }
 }

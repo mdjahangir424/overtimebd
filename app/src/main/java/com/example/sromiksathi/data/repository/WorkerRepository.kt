@@ -167,8 +167,8 @@ class WorkerRepository(
             com.example.sromiksathi.core.util.FinancialCalculators.sanitizeNonNegative(v)
         )
         return try {
-            val existing = docRef.get().await()
-            if (!existing.exists()) {
+            db.runTransaction { tx ->
+            if (!tx.get(docRef).exists()) {
                 val payload = mapOf(
                     "userId" to uid,
                     "monthKey" to record.monthKey,
@@ -194,7 +194,7 @@ class WorkerRepository(
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
-                docRef.set(payload).await()
+                tx.set(docRef, payload)
             } else {
                 val updates = mapOf(
                     "monthKey" to record.monthKey,
@@ -219,8 +219,9 @@ class WorkerRepository(
                     "notes" to record.notes.trim().take(500),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
-                docRef.update(updates).await()
+                tx.update(docRef, updates)
             }
+            }.await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -358,8 +359,8 @@ class WorkerRepository(
         val docId = Formatters.dateToDocId(date)
         val docRef = db.collection("users").document(uid).collection("attendance_records").document(docId)
         return try {
-            val existing = docRef.get().await()
-            if (!existing.exists()) {
+            db.runTransaction { tx ->
+            if (!tx.get(docRef).exists()) {
                 val payload = mapOf(
                     "userId" to uid,
                     "date" to date,
@@ -369,7 +370,7 @@ class WorkerRepository(
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
-                docRef.set(payload).await()
+                tx.set(docRef, payload)
             } else {
                 val updates = mapOf(
                     "date" to date,
@@ -378,8 +379,9 @@ class WorkerRepository(
                     "notes" to notes.trim().take(300),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
-                docRef.update(updates).await()
+                tx.update(docRef, updates)
             }
+            }.await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
