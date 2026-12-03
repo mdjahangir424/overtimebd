@@ -45,6 +45,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.example.sromiksathi.core.localization.AppLanguage
 import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -77,7 +81,8 @@ fun LegalDocumentScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val dark = themeMode == ThemeMode.DARK
+    val dark = themeMode == ThemeMode.DARK || (themeMode == ThemeMode.SYSTEM && isSystemInDarkTheme())
+    var latestThemeScript by remember { mutableStateOf("") }
     val webView = remember(url) {
         WebView(context).apply {
             settings.javaScriptEnabled = true
@@ -86,6 +91,10 @@ fun LegalDocumentScreen(
             settings.allowContentAccess = false
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, finishedUrl: String?) {
+                    super.onPageFinished(view, finishedUrl)
+                    if (latestThemeScript.isNotBlank()) view.evaluateJavascript(latestThemeScript, null)
+                }
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val target = request.url
                     val allowedPaths = setOf(
@@ -125,6 +134,7 @@ fun LegalDocumentScreen(
             "var s=document.getElementById('native-overtime-theme');" +
             "if(!s){s=document.createElement('style');s.id='native-overtime-theme';document.head.appendChild(s);}" +
             "s.textContent='.site-header,.page-nav,.site-footer{display:none!important;}body{background:" + background + "!important;color:" + ink + "!important;}main{padding-top:8px!important;}.wrap{max-width:780px;margin:0 auto;padding:0 16px;}section,.toc{background:" + card + "!important;color:" + ink + "!important;border-color:" + line + "!important;box-shadow:none!important;}h2,a{color:" + primary + "!important;}p,li,h3{color:" + ink + "!important;}.muted{color:" + muted + "!important;}.summary{background:" + tint + "!important;border-color:" + line + "!important;}'"
+        latestThemeScript = script
         webView.post { webView.evaluateJavascript(script, null) }
     }
     LaunchedEffect(webView, language, themeMode) { syncWebPage() }
