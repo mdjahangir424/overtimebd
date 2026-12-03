@@ -34,7 +34,7 @@ class BackupJsonCodecTest {
                 )
             )
         )
-        assertTrue(json.contains("\"app\": \"Sromik Sathi\""))
+        assertTrue(json.contains("\"app\": \"Overtime BD\""))
         val parsed = BackupJsonCodec.parseBackupForRestore(json, targetUid = "user_beta")
         assertNotNull(parsed.profile)
         // Restoring into another user's account must strictly rewrite userId to targetUid
@@ -80,7 +80,7 @@ class BackupJsonCodecTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun `parseBackupForRestore rejects non-Sromik-Sathi JSON files`() {
+    fun `parseBackupForRestore rejects non-Overtime-BD JSON files`() {
         BackupJsonCodec.parseBackupForRestore("""{"app":"OtherApp"}""", targetUid = "u1")
     }
 
@@ -88,7 +88,7 @@ class BackupJsonCodecTest {
     fun `parseBackupForRestore deduplicates docIds, orders parents before children, and drops invalid rows`() {
         val rawJson = """
             {
-              "app": "Sromik Sathi",
+              "app": "Overtime BD",
               "profile": {
                 "userId": "attacker_uid",
                 "fullName": "করিম মিয়া",
