@@ -67,7 +67,7 @@
 প্রধান Android source code এখানে:
 
 ```text
-SROMIK-SATHI/
+OVERTIME-BD/
 ├── app/
 │   └── src/
 │       └── main/
@@ -97,19 +97,19 @@ SROMIK-SATHI/
 ### Repository clone করুন
 
 ```bash
-git clone https://github.com/mdjahangir424/SROMIK-SATHI.git
-cd SROMIK-SATHI
+git clone https://github.com/mdjahangir424/overtimebd.git
+cd overtimebd
 ```
 
 ### Firebase configuration
 
-1. Firebase Console-এ একটি Firebase project তৈরি বা ব্যবহার করুন।
+1. Overtime BD-এর জন্য তৈরি করা আলাদা Firebase project-টি ব্যবহার করুন; Sromik Sathi-এর Firebase project ব্যবহার করবেন না।
 2. Android app-এর package name হিসেবে `com.jannasoft.overtimebd` ব্যবহার করে অ্যাপটি রেজিস্টার করুন।
-3. Firebase থেকে পাওয়া `google-services.json` ফাইলটি `app/google-services.json` পথে রাখুন।
+3. Firebase থেকে পাওয়া `google-services.json` ফাইলটি `app/google-services.json` পথে রাখুন। GitHub Actions-এর জন্য repository secret `GOOGLE_SERVICES_JSON_BASE64`-এ একই ফাইলের Base64 value যোগ করুন; JSON ফাইলটি public repository-তে commit করবেন না।
 4. Firebase Authentication-এ প্রয়োজনীয় Sign-in provider চালু করুন এবং Google Sign-In-এর জন্য সংশ্লিষ্ট SHA certificate fingerprint যোগ করুন।
 5. Cloud Firestore চালু করুন। Repository-এর `firestore.rules` ফাইলে থাকা rules Firebase project-এ deploy করুন।
 6. Notification History cloud sync ব্যবহারের জন্য Google Sign-In চালু রাখুন। Guest Mode-এর notification history শুধু ওই ডিভাইসে সংরক্ষিত থাকে।
-7. Firestore Rules deploy করতে Firebase CLI configure করার পর চালান:
+7. Firebase CLI-তে Overtime BD-এর নতুন project select করে Firestore Rules deploy করুন:
 
    ```bash
    firebase deploy --only firestore:rules
@@ -155,7 +155,7 @@ Release build-এর জন্য প্রকল্পের signing configurat
 
 ## 🧪 Build and CI
 
-GitHub Actions workflow: [Android APK & AAB Build](https://github.com/mdjahangir424/SROMIK-SATHI/actions/workflows/android-release.yml). The workflow runs unit tests and builds Android APK/AAB artifacts. Release artifacts require the repository's signing configuration and secrets.
+GitHub Actions workflow: [Android APK & AAB Build](https://github.com/mdjahangir424/overtimebd/actions/workflows/android-release.yml). The workflow runs unit tests and builds Overtime BD Android APK/AAB artifacts. Release artifacts require the repository's signing configuration and secrets.
 
 ## 🤝 Contributing
 
