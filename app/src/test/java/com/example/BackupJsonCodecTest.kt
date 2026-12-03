@@ -81,9 +81,44 @@ class BackupJsonCodecTest {
 
     @Test
     fun `parseBackupForRestore continues to accept legacy Sromik Sathi backups`() {
-        val parsed = BackupJsonCodec.parseBackupForRestore("""{"app":"Sromik Sathi"}""", targetUid = "legacy_user")
-        assertNotNull(parsed)
-        assertTrue(parsed.collections.isNotEmpty())
+        // The previous Sromik Sathi exporter used the same schema, with the legacy app header.
+        val currentExport = BackupJsonCodec.buildExportJson(
+            uid = "source_user",
+            exportedAt = "28-11-2026",
+            profileData = mapOf(
+                "userId" to "source_user",
+                "fullName" to "Legacy Worker",
+                "basicSalary" to 9500
+            ),
+            collectionDocs = mapOf(
+                "overtime_records" to listOf(
+                    "legacy_ot_1" to mapOf(
+                        "userId" to "source_user",
+                        "date" to "27-11-2026",
+                        "monthKey" to "2026-11",
+                        "hours" to 2,
+                        "minutes" to 0,
+                        "totalMinutes" to 120,
+                        "hourlyRate" to 91.35,
+                        "earnings" to 182.70
+                    )
+                )
+            )
+        )
+        val legacyJson = currentExport.replace(
+            "\"app\": \"Overtime BD\"",
+            "\"app\": \"Sromik Sathi\""
+        )
+
+        val parsed = BackupJsonCodec.parseBackupForRestore(legacyJson, targetUid = "legacy_user")
+
+        assertNotNull(parsed.profile)
+        assertEquals("legacy_user", parsed.profile!!["userId"])
+        assertEquals("Legacy Worker", parsed.profile!!["fullName"])
+        val overtimeDocs = parsed.collections.first { it.collection == "overtime_records" }.docs
+        assertEquals(1, overtimeDocs.size)
+        assertEquals("legacy_ot_1", overtimeDocs[0].first)
+        assertEquals("legacy_user", overtimeDocs[0].second["userId"])
     }
 
     @Test(expected = IllegalArgumentException::class)
