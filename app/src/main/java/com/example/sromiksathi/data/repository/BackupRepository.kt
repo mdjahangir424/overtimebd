@@ -87,7 +87,7 @@ object BackupJsonCodec {
         collectionDocs: Map<String, List<Pair<String, Map<String, Any>>>>
     ): String {
         val root = linkedMapOf<String, Any?>(
-            "app" to "Sromik Sathi",
+            "app" to "Overtime BD",
             "schemaVersion" to 2,
             "exportedAt" to exportedAt,
             "userId" to uid
@@ -343,7 +343,7 @@ object BackupJsonCodec {
     fun parseBackupForRestore(jsonText: String, targetUid: String): ParsedBackupPayload {
         val root = JsonParser(jsonText).parseRootObject()
         val appName = root["app"] as? String ?: ""
-        if (appName != "Sromik Sathi") {
+        if (appName !in setOf("Overtime BD", "Sromik Sathi")) {
             throw IllegalArgumentException("অবৈধ ব্যাকআপ ফাইল: Overtime BD ব্যাকআপ নয়।")
         }
 
@@ -716,7 +716,7 @@ class BackupRepository(
                 collectionDocs = colDocs
             )
             val backupsDir = File(context.cacheDir, "backups").apply { mkdirs() }
-            val file = File(backupsDir, "sromik_sathi_backup_${Formatters.todayDateStr()}.json")
+            val file = File(backupsDir, "overtime_bd_backup_${Formatters.todayDateStr()}.json")
             file.writeText(root)
             Result.success(file)
         } catch (e: CancellationException) {
