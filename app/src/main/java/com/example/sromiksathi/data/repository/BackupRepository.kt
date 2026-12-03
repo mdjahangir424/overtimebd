@@ -57,6 +57,18 @@ object BackupJsonCodec {
         return if (validDocIdRegex.matches(cleaned)) cleaned else "${fallbackPrefix}_$index"
     }
 
+    /** Reads the `{"__type":"timestamp","seconds":..,"nanoseconds":..}` form written by export. */
+    private fun parseTimestamp(value: Any?): Timestamp? {
+        val m = value as? Map<*, *> ?: return null
+        if (m["__type"] != "timestamp") return null
+        val seconds = (m["seconds"] as? Number)?.toLong() ?: return null
+        val nanos = (m["nanoseconds"] as? Number)?.toInt() ?: 0
+        val nowSeconds = System.currentTimeMillis() / 1000
+        // Firestore rules require createdAt <= request.time, so reject future or negative values.
+        if (seconds < 0 || seconds > nowSeconds || nanos !in 0..999_999_999) return null
+        return Timestamp(seconds, nanos)
+    }
+
     private fun toSerializableValue(value: Any?): Any? {
         return when (value) {
             null -> null
@@ -115,9 +127,7 @@ object BackupJsonCodec {
             is Int, is Long -> value.toString()
             is Number -> {
                 val d = value.toDouble()
-                if (!d.isFinite()) "0"
-                else if (d % 1.0 == 0.0 && d >= Long.MIN_VALUE && d <= Long.MAX_VALUE) d.toLong().toString()
-                else d.toString()
+                if (!d.isFinite()) "0" else d.toString()
             }
             is String -> escapeJsonString(value)
             is Map<*, *> -> {
@@ -372,6 +382,7 @@ object BackupJsonCodec {
                 ).forEach { k ->
                     if (k in filtered) filtered[k] = clampNonNeg(filtered[k])
                 }
+                parseTimestamp(obj["createdAt"])?.let { filtered["createdAt"] = it }
                 filtered
             }
         }
@@ -402,7 +413,9 @@ object BackupJsonCodec {
                 }
                 val sanitized = sanitizeCollectionDoc(sub, obj, targetUid)
                 if (sanitized != null) {
-                    docs.add(derivedId to sanitized)
+                    val withCreated = parseTimestamp(obj["createdAt"])
+                        ?.let { sanitized + ("createdAt" to it) } ?: sanitized
+                    docs.add(derivedId to withCreated)
                 } else {
                     skipped++
                 }
@@ -743,13 +756,14 @@ class BackupRepository(
                 if (existingProfile.exists()) {
                     val updateMap = profileMap.toMutableMap().apply {
                         remove("userId")
+                        remove("createdAt")
                         put("updatedAt", FieldValue.serverTimestamp())
                     }
                     userRef.update(updateMap).await()
                     updated++
                 } else if ((profileMap["fullName"] as? String)?.isNotBlank() == true) {
                     val createMap = profileMap.toMutableMap().apply {
-                        put("createdAt", FieldValue.serverTimestamp())
+                        put("createdAt", profileMap["createdAt"] ?: FieldValue.serverTimestamp())
                         put("updatedAt", FieldValue.serverTimestamp())
                     }
                     userRef.set(createMap).await()
@@ -772,6 +786,7 @@ class BackupRepository(
                         if (docId in existingIds) {
                             val updateMap = data.toMutableMap().apply {
                                 remove("userId")
+                                remove("createdAt")
                                 if (col.collection == "shop_transactions") remove("shopId")
                                 if (col.collection == "loan_transactions") remove("loanId")
                                 if (col.collection == "personal_loans") remove("loanType")
@@ -781,7 +796,7 @@ class BackupRepository(
                             updated++
                         } else {
                             val createMap = data.toMutableMap().apply {
-                                put("createdAt", FieldValue.serverTimestamp())
+                                put("createdAt", data["createdAt"] ?: FieldValue.serverTimestamp())
                                 put("updatedAt", FieldValue.serverTimestamp())
                             }
                             batch.set(docRef, createMap)

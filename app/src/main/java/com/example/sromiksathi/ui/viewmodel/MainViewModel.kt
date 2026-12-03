@@ -32,6 +32,7 @@ import com.example.sromiksathi.reports.PdfReportGenerator
 import com.example.sromiksathi.reports.ReportType
 import com.example.ui.theme.ThemeMode
 import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlin.math.max
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -191,8 +192,13 @@ class MainViewModel(
         val monthOtEarnings = monthOts.sumOf { it.earnings }
 
         val savedSalary = bundle.salaryRecords.firstOrNull { it.monthKey == monthKey }
-        val estimatedSalary = savedSalary?.estimatedNetSalary
-            ?: FinancialCalculators.calculateEstimatedMonthlySalary(
+        // A saved salary record froze the OT earnings at save time. Swap that frozen OT for the
+        // current month's OT so later OT additions/edits/deletions still reach the dashboard.
+        val estimatedSalary = savedSalary?.let {
+            FinancialCalculators.round2(
+                max(0.0, it.estimatedNetSalary - it.otEarnings + monthOtEarnings)
+            )
+        } ?: FinancialCalculators.calculateEstimatedMonthlySalary(
                 basicSalary = effectiveProfile.basicSalary,
                 houseRentAllowance = effectiveProfile.houseRentAllowance,
                 medicalAllowance = effectiveProfile.medicalAllowance,
@@ -339,8 +345,23 @@ class MainViewModel(
                 _snackbarMessage.value = "সঠিক ওভারটাইম সময় লিখুন (১ মিনিট - ২৪ ঘণ্টা)।"
                 return@launch
             }
+            // Several records can share a date, so the 24h cap must apply to the day's total.
+            val sameDayOtherMinutes = (dataState.value as? UiState.Success)?.data?.overtimeRecords
+                ?.filter { it.date == date && it.id != existingId }
+                ?.sumOf { it.totalMinutes } ?: 0
+            if (sameDayOtherMinutes + totalMin > 1440) {
+                _snackbarMessage.value = "একই তারিখে মোট ওভারটাইম ২৪ ঘণ্টার বেশি হতে পারে না।"
+                return@launch
+            }
             val p = profile ?: WorkerProfile()
-            val rate = FinancialCalculators.calculateHourlyOtRate(p.basicSalary, p.dearnessAllowance)
+            // Editing an existing record keeps its original hourly rate so a later pay change
+            // does not silently rewrite old earnings. New records use the current profile rate.
+            val existingRate = if (existingId.isNotBlank()) {
+                (dataState.value as? UiState.Success)?.data?.overtimeRecords
+                    ?.firstOrNull { it.id == existingId }?.hourlyRate?.takeIf { it > 0.0 }
+            } else null
+            val rate = existingRate
+                ?: FinancialCalculators.calculateHourlyOtRate(p.basicSalary, p.dearnessAllowance)
             val earnings = FinancialCalculators.calculateOtEarnings(totalMin, rate)
             val rec = OvertimeRecord(
                 id = existingId,
