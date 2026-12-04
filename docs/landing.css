@@ -1,5 +1,4 @@
 /* Landing page extras (index.html) – builds on style.css */
-@media (max-width:760px) { 
 .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; font-weight:700; text-decoration:none; font-size:1rem; border:2px solid transparent; transition:transform .15s, box-shadow .15s; }
 .btn:hover { transform:translateY(-1px); }
 .btn-primary { background:#fff; color:#1B3FA8; box-shadow:0 6px 18px rgba(0,0,0,.25); }
@@ -78,3 +77,4 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
 .grid.f3 { grid-template-columns:repeat(3,1fr); }
 @media (max-width:900px) { .grid.f3 { grid-template-columns:repeat(2,1fr); } }
 @media (max-width:560px) { .grid.f3 { grid-template-columns:1fr; } }
+.appbar .btn { padding:7px 16px; font-size:.9rem; }
