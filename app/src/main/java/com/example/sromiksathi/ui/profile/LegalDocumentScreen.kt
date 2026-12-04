@@ -5,6 +5,7 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -107,9 +108,13 @@ fun LegalDocumentScreen(
         }
     }
 
+    // The parent Scaffold in AppNavigation already applies the status-bar
+    // inset to its content, so this screen must not add it a second time.
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 title = { Text(if (isBn) selected.titleBn else selected.titleEn) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
