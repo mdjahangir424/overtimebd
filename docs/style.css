@@ -1,15 +1,9 @@
 /* Overtime BD – shared styles for all policy pages */
 :root {
+  color-scheme:light;
   --primary:#2563EB; --primary-d:#1B3FA8; --ink:#111827; --muted:#5B6678;
   --bg:#F4F7FB; --card:#FFFFFF; --line:#E2E8F0; --tint:#EEF4FF; --warn:#FEF3C7; --warn-ink:#78350F;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.04);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary:#8AB4FF; --primary-d:#8AB4FF; --ink:#E5E9F0; --muted:#9AA6B8;
-    --bg:#0E1420; --card:#161E2D; --line:#263247; --tint:#1B2740; --warn:#3A2E10; --warn-ink:#F7DDA0;
-    --shadow:none;
-  }
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:16px; -webkit-text-size-adjust:100%; }
@@ -32,11 +26,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid
 
 /* Language switch */
 .lang-switch { display:inline-flex; background:rgba(255,255,255,.18); border-radius:999px; padding:3px; }
-.lang-switch button {
-  appearance:none; border:0; background:transparent; color:#fff; font:inherit; font-size:.9rem; font-weight:600;
-  padding:5px 16px; border-radius:999px; cursor:pointer; min-height:34px;
-}
-.lang-switch button[aria-pressed="true"] { background:#fff; color:#1B3FA8; }
 
 /* Page nav */
 .page-nav { display:flex; gap:8px; flex-wrap:wrap; margin:20px 0 4px; padding:0; list-style:none; }
@@ -45,14 +34,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid
   font-size:.9rem; font-weight:600; text-decoration:none;
 }
 .page-nav a[aria-current="page"] { background:var(--primary); border-color:var(--primary); color:#fff; }
-@media (prefers-color-scheme: dark) { .page-nav a[aria-current="page"] { color:#0E1420; } }
 
 main { padding:8px 0 40px; }
 
-/* Language visibility (JS sets data-lang on <html>; without JS both show) */
-html[data-lang="bn"] [data-l="en"], html[data-lang="en"] [data-l="bn"] { display:none; }
-.lang-sep { border:0; border-top:1px solid var(--line); margin:36px 0; }
-html[data-lang] .lang-sep { display:none; }
+/* No-JS controls: radio/checkbox state drives language + drawer (the in-app WebView runs with JavaScript off) */
+.sr { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+[data-l="en"] { display:none; }
+#lang-en:checked ~ * [data-l="en"] { display:revert; }
+#lang-en:checked ~ * [data-l="bn"] { display:none; }
+.lang-sep { display:none; }
 
 /* Summary + TOC */
 .summary { background:var(--tint); border:1px solid var(--line); border-left:5px solid var(--primary); border-radius:14px; padding:16px 20px; margin:18px 0; }
@@ -83,7 +73,6 @@ ol.steps > li::before {
   content:counter(step); position:absolute; left:0; top:4px; width:32px; height:32px; border-radius:50%;
   background:var(--primary); color:#fff; font-weight:700; display:grid; place-items:center;
 }
-@media (prefers-color-scheme: dark) { ol.steps > li::before { color:#0E1420; } }
 
 /* Footer */
 .site-footer { border-top:1px solid var(--line); padding:24px 0 48px; text-align:center; color:var(--muted); font-size:.92rem; }
@@ -110,7 +99,7 @@ ol.steps > li::before {
 /* ===== App bar + left drawer (shared by every page) ===== */
 .appbar { position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); box-shadow:0 1px 3px rgba(15,23,42,.06); }
 .appbar-in { max-width:1060px; margin:0 auto; padding:0 8px 0 4px; height:56px; display:flex; align-items:center; gap:4px; }
-.icon-btn { appearance:none; border:0; background:transparent; color:var(--ink); width:48px; height:48px; border-radius:50%; display:grid; place-items:center; cursor:pointer; flex:none; }
+.icon-btn { appearance:none; -webkit-tap-highlight-color:transparent; border:0; background:transparent; color:var(--ink); width:48px; height:48px; border-radius:50%; display:grid; place-items:center; cursor:pointer; flex:none; }
 .icon-btn:hover { background:var(--tint); }
 .icon-btn svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 .appbar-title { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; font-size:1.05rem; white-space:nowrap; min-width:0; }
@@ -120,9 +109,8 @@ ol.steps > li::before {
 .appbar-links a { color:var(--ink); text-decoration:none; font-weight:600; font-size:.92rem; padding:6px 10px; border-radius:8px; }
 .appbar-links a:hover { background:var(--tint); }
 .appbar .lang-switch { background:var(--tint); }
-.appbar .lang-switch button { color:var(--ink); padding:3px 12px; min-height:30px; font-size:.85rem; }
-.appbar .lang-switch button[aria-pressed="true"] { background:var(--primary); color:#fff; }
-@media (prefers-color-scheme: dark) { .appbar .lang-switch button[aria-pressed="true"] { color:#0E1420; } }
+.appbar .lang-switch label { color:var(--ink); padding:4px 14px; min-height:30px; display:inline-flex; align-items:center; font-size:.85rem; font-weight:600; border-radius:999px; cursor:pointer; }
+#lang-bn:checked ~ * .lang-switch label[for="lang-bn"], #lang-en:checked ~ * .lang-switch label[for="lang-en"] { background:var(--primary); color:#fff; }
 @media (max-width:760px) { .appbar-links { display:none; } }
 @media (max-width:460px) { .appbar-right .btn { display:none; } .appbar-title { font-size:1rem; } }
 
@@ -132,9 +120,10 @@ ol.steps > li::before {
   transform:translateX(-102%); visibility:hidden; transition:transform .27s cubic-bezier(.2,.8,.2,1), visibility .27s;
   display:flex; flex-direction:column; box-shadow:6px 0 28px rgba(0,0,0,.25); overflow-y:auto;
 }
-body.menu-open .scrim { opacity:1; visibility:visible; }
-body.menu-open .drawer { transform:none; visibility:visible; }
-body.menu-open { overflow:hidden; }
+#menu-toggle:checked ~ .scrim { opacity:1; visibility:visible; }
+#menu-toggle:checked ~ .drawer { transform:none; visibility:visible; }
+body:has(#menu-toggle:checked) { overflow:hidden; }
+#menu-toggle:focus-visible ~ .appbar #menuBtn { outline:3px solid var(--primary); outline-offset:-3px; }
 .drawer-head { background:linear-gradient(135deg,#4B8DFF,#2563EB 55%,#1B3FA8); color:#fff; padding:28px 20px 20px; }
 .drawer-head img { width:56px; height:56px; border-radius:14px; box-shadow:0 3px 10px rgba(0,0,0,.3); }
 .drawer-head b { display:block; font-size:1.15rem; margin-top:10px; }
