@@ -106,3 +106,60 @@ ol.steps > li::before {
   a { color:#000; }
   h2 { color:#000; }
 }
+
+/* ===== App bar + left drawer (shared by every page) ===== */
+.appbar { position:sticky; top:0; z-index:30; background:var(--card); border-bottom:1px solid var(--line); box-shadow:0 1px 3px rgba(15,23,42,.06); }
+.appbar-in { max-width:1060px; margin:0 auto; padding:0 8px 0 4px; height:56px; display:flex; align-items:center; gap:4px; }
+.icon-btn { appearance:none; border:0; background:transparent; color:var(--ink); width:48px; height:48px; border-radius:50%; display:grid; place-items:center; cursor:pointer; flex:none; }
+.icon-btn:hover { background:var(--tint); }
+.icon-btn svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+.appbar-title { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; font-size:1.05rem; white-space:nowrap; min-width:0; }
+.appbar-title img { width:30px; height:30px; border-radius:8px; }
+.appbar-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.appbar-links { display:flex; gap:2px; margin-right:6px; }
+.appbar-links a { color:var(--ink); text-decoration:none; font-weight:600; font-size:.92rem; padding:6px 10px; border-radius:8px; }
+.appbar-links a:hover { background:var(--tint); }
+.appbar .lang-switch { background:var(--tint); }
+.appbar .lang-switch button { color:var(--ink); padding:3px 12px; min-height:30px; font-size:.85rem; }
+.appbar .lang-switch button[aria-pressed="true"] { background:var(--primary); color:#fff; }
+@media (prefers-color-scheme: dark) { .appbar .lang-switch button[aria-pressed="true"] { color:#0E1420; } }
+@media (max-width:760px) { .appbar-links { display:none; } }
+@media (max-width:460px) { .appbar-right .btn { display:none; } .appbar-title { font-size:1rem; } }
+
+.scrim { position:fixed; inset:0; z-index:40; background:rgba(8,12,22,.5); opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
+.drawer {
+  position:fixed; top:0; bottom:0; left:0; z-index:50; width:min(310px,86vw); background:var(--card);
+  transform:translateX(-102%); visibility:hidden; transition:transform .27s cubic-bezier(.2,.8,.2,1), visibility .27s;
+  display:flex; flex-direction:column; box-shadow:6px 0 28px rgba(0,0,0,.25); overflow-y:auto;
+}
+body.menu-open .scrim { opacity:1; visibility:visible; }
+body.menu-open .drawer { transform:none; visibility:visible; }
+body.menu-open { overflow:hidden; }
+.drawer-head { background:linear-gradient(135deg,#4B8DFF,#2563EB 55%,#1B3FA8); color:#fff; padding:28px 20px 20px; }
+.drawer-head img { width:56px; height:56px; border-radius:14px; box-shadow:0 3px 10px rgba(0,0,0,.3); }
+.drawer-head b { display:block; font-size:1.15rem; margin-top:10px; }
+.drawer-head small { opacity:.9; }
+.drawer nav { padding:8px 0 24px; }
+.drawer nav a { display:flex; align-items:center; gap:16px; padding:13px 22px; color:var(--ink); text-decoration:none; font-weight:600; }
+.drawer nav a:hover { background:var(--tint); }
+.drawer nav a[aria-current="page"] { background:var(--tint); color:var(--primary); box-shadow:inset 4px 0 0 var(--primary); }
+.drawer nav svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.drawer nav hr { border:0; border-top:1px solid var(--line); margin:8px 0; }
+@media (prefers-reduced-motion: reduce) { .drawer, .scrim { transition:none; } }
+
+/* Slimmer page header now that the app bar carries brand + language */
+.site-header { padding:20px 0 24px; }
+
+/* Contact page */
+.dev-card { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+.avatar { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,#4B8DFF,#1B3FA8); color:#fff; display:grid; place-items:center; font-weight:700; font-size:1.7rem; flex:none; }
+.dev-card h2 { margin:0; color:var(--ink); font-size:1.3rem; } .dev-card p { margin:2px 0 0; color:var(--muted); }
+.contact-list { list-style:none; padding:0; margin:6px 0 0; display:grid; gap:10px; }
+.contact-list a { display:flex; align-items:center; gap:14px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; text-decoration:none; color:var(--ink); background:var(--bg); }
+.contact-list a:hover { border-color:var(--primary); }
+.contact-list .ci { width:42px; height:42px; border-radius:12px; background:var(--tint); color:var(--primary); display:grid; place-items:center; flex:none; }
+.contact-list .ci svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.contact-list small { display:block; color:var(--muted); } .contact-list b { overflow-wrap:anywhere; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:8px 0; }
+.chips li { background:var(--tint); color:var(--primary); border-radius:999px; padding:3px 14px; font-weight:600; font-size:.92rem; margin:0; }
+.contact-list b { font-size:.94rem; }
