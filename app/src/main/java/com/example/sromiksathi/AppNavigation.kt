@@ -31,6 +31,10 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Storefront
@@ -456,8 +460,7 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
     val showBottomBar = currentRoute in bottomTabs.map { it.route }
 
     val drawerState = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
-    val drawerDestinations = listOf(
-        Triple(Routes.HOME, if (settings.language == AppLanguage.BN) "ড্যাশবোর্ড" else "Dashboard", Icons.Filled.Home),
+    val serviceDestinations = listOf(
         Triple(Routes.CALENDAR, if (settings.language == AppLanguage.BN) "ক্যালেন্ডার" else "Calendar", Icons.Filled.CalendarMonth),
         Triple(Routes.HISAB, if (settings.language == AppLanguage.BN) "হিসাব হাব" else "Hisab Hub", Icons.Filled.AccountBalanceWallet),
         Triple(Routes.OVERTIME, if (settings.language == AppLanguage.BN) "ওভারটাইম" else "Overtime", Icons.Filled.AccessTime),
@@ -466,14 +469,13 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
         Triple(Routes.SHOP_CREDIT, if (settings.language == AppLanguage.BN) "দোকানের বাকি" else "Shop Credit", Icons.Filled.Storefront),
         Triple(Routes.LENT, if (settings.language == AppLanguage.BN) "ধার দিয়েছি" else "Money Lent", Icons.Filled.AccountBalanceWallet),
         Triple(Routes.BORROWED, if (settings.language == AppLanguage.BN) "ধার নিয়েছি" else "Money Borrowed", Icons.Filled.ShoppingCart),
-        Triple(Routes.REPORTS, if (settings.language == AppLanguage.BN) "রিপোর্ট" else "Reports", Icons.Filled.Assessment),
-        Triple(Routes.PROFILE, if (settings.language == AppLanguage.BN) "প্রোফাইল ও সেটিংস" else "Profile & Settings", Icons.Filled.Person),
-        Triple(Routes.ABOUT, if (settings.language == AppLanguage.BN) "অ্যাপ সম্পর্কে" else "About", Icons.Filled.Info)
+        Triple(Routes.REPORTS, if (settings.language == AppLanguage.BN) "রিপোর্ট" else "Reports", Icons.Filled.Assessment)
     )
-
-    // Color accents follow the dashboard's income/expense/finance palette.
-    val drawerIconColors = listOf(
-        Color(0xFF2563EB), // Dashboard - blue
+    val serviceRoutes = serviceDestinations.map { it.first }
+    var servicesExpanded by remember(currentRoute) {
+        mutableStateOf(currentRoute in serviceRoutes)
+    }
+    val serviceIconColors = listOf(
         Color(0xFF8B5CF6), // Calendar - violet
         Color(0xFF0D9488), // Hisab Hub - teal
         Color(0xFFF59E0B), // Overtime - amber
@@ -482,10 +484,23 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
         Color(0xFF3B82F6), // Shop Credit - blue
         Color(0xFF14B8A6), // Money Lent - teal
         Color(0xFFF97316), // Money Borrowed - orange
-        Color(0xFF64748B), // Reports - slate
-        Color(0xFFEC4899), // Profile - pink
-        Color(0xFF0EA5E9)  // About - sky blue
+        Color(0xFF64748B)  // Reports - slate
     )
+    val dashboardColor = Color(0xFF2563EB)
+    val profileColor = Color(0xFFEC4899)
+    val settingsColor = Color(0xFF64748B)
+    val legalColor = Color(0xFF0EA5E9)
+
+    val navigateFromDrawer: (String) -> Unit = { route ->
+        scope.launch {
+            drawerState.close()
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -494,45 +509,134 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
         gesturesEnabled = currentRoute != Routes.LEGAL_DOCUMENT && currentRoute != Routes.ABOUT,
         drawerContent = {
             ModalDrawerSheet {
-                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp)) {
-                    Text("Overtime BD", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-                    Text(
-                        if (settings.language == AppLanguage.BN) "আপনার কাজ ও হিসাব, একসাথে" else "Work and finances, together",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                drawerDestinations.forEachIndexed { index, destination ->
-                    val iconColor = drawerIconColors[index % drawerIconColors.size]
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp)) {
+                        Text("Overtime BD", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            if (settings.language == AppLanguage.BN) "আপনার কাজ ও হিসাব, একসাথে" else "Work and finances, together",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
                     NavigationDrawerItem(
-                        label = { Text(destination.second) },
+                        label = { Text(if (settings.language == AppLanguage.BN) "ড্যাশবোর্ড" else "Dashboard") },
                         icon = {
                             Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(iconColor.copy(alpha = 0.13f)),
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(dashboardColor.copy(alpha = 0.13f)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    destination.third,
-                                    contentDescription = destination.second,
-                                    tint = iconColor,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                                Icon(Icons.Filled.Home, contentDescription = null, tint = dashboardColor, modifier = Modifier.size(20.dp))
                             }
                         },
-                        selected = currentRoute == destination.first,
-                        onClick = {
-                            scope.launch {
-                                drawerState.close()
-                                navController.navigate(destination.first) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                        selected = currentRoute == Routes.HOME,
+                        onClick = { navigateFromDrawer(Routes.HOME) },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = { Text(if (settings.language == AppLanguage.BN) "সার্ভিসসমূহ" else "Services") },
+                        icon = {
+                            Box(
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0D9488).copy(alpha = 0.13f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, tint = Color(0xFF0D9488), modifier = Modifier.size(20.dp))
                             }
                         },
+                        badge = {
+                            Icon(
+                                imageVector = if (servicesExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                contentDescription = if (servicesExpanded) "Collapse services" else "Expand services",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        selected = currentRoute in serviceRoutes,
+                        onClick = { servicesExpanded = !servicesExpanded },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+
+                    if (servicesExpanded) {
+                        serviceDestinations.forEachIndexed { index, destination ->
+                            val iconColor = serviceIconColors[index]
+                            NavigationDrawerItem(
+                                label = { Text(destination.second) },
+                                icon = {
+                                    Box(
+                                        modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(iconColor.copy(alpha = 0.13f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(destination.third, contentDescription = destination.second, tint = iconColor, modifier = Modifier.size(20.dp))
+                                    }
+                                },
+                                selected = currentRoute == destination.first,
+                                onClick = { navigateFromDrawer(destination.first) },
+                                modifier = Modifier.padding(start = 28.dp, end = 12.dp)
+                            )
+                        }
+                    }
+
+                    NavigationDrawerItem(
+                        label = { Text(if (settings.language == AppLanguage.BN) "প্রোফাইল" else "Profile") },
+                        icon = {
+                            Box(
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(profileColor.copy(alpha = 0.13f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.Person, contentDescription = null, tint = profileColor, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        selected = currentRoute == Routes.PROFILE_DETAILS,
+                        onClick = { navigateFromDrawer(Routes.PROFILE_DETAILS) },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = { Text(if (settings.language == AppLanguage.BN) "সেটিংস" else "Settings") },
+                        icon = {
+                            Box(
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(settingsColor.copy(alpha = 0.13f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.Settings, contentDescription = null, tint = settingsColor, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        selected = currentRoute == Routes.PROFILE || currentRoute?.startsWith("settings/") == true,
+                        onClick = { navigateFromDrawer(Routes.PROFILE) },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = { Text(if (settings.language == AppLanguage.BN) "গোপনীয়তা নীতি" else "Privacy Policy") },
+                        icon = {
+                            Box(
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(legalColor.copy(alpha = 0.13f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.PrivacyTip, contentDescription = null, tint = legalColor, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        selected = currentRoute == Routes.LEGAL_DOCUMENT,
+                        onClick = { navigateFromDrawer("legal/privacy") },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+
+                    NavigationDrawerItem(
+                        label = { Text(if (settings.language == AppLanguage.BN) "অ্যাপ সম্পর্কে" else "About") },
+                        icon = {
+                            Box(
+                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(legalColor.copy(alpha = 0.13f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Filled.Info, contentDescription = null, tint = legalColor, modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        selected = currentRoute == Routes.ABOUT,
+                        onClick = { navigateFromDrawer(Routes.ABOUT) },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
