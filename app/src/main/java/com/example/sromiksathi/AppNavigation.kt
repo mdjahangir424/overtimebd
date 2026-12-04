@@ -1,5 +1,6 @@
 package com.example.sromiksathi
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -628,6 +629,7 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
             when (val state = dataState) {
                 is UiState.Loading -> {
