@@ -16,8 +16,8 @@ android {
     applicationId = "com.jannasoft.overtimebd"
     minSdk = 24
     targetSdk = 36
-    versionCode = 6
-    versionName = "1.1.4"
+    versionCode = 7
+    versionName = "1.1.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -95,7 +95,6 @@ dependencies {
   implementation(libs.firebase.firestore)
   implementation(libs.firebase.auth)
   implementation("com.google.firebase:firebase-messaging")
-  implementation("androidx.work:work-runtime-ktx:2.10.1")
   implementation(libs.okhttp)
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services)
