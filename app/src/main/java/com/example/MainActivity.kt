@@ -30,14 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import com.example.sromiksathi.OvertimeBDAppRoot
 import com.example.sromiksathi.core.datastore.SettingsRepository
 import com.example.sromiksathi.core.firebase.FirebaseBootstrap
@@ -47,12 +39,19 @@ import com.example.sromiksathi.core.update.UpdateChecker
 import com.example.sromiksathi.notifications.ReminderPlanner
 import com.example.sromiksathi.notifications.ReminderScheduler
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : FragmentActivity() {
 
@@ -255,65 +254,82 @@ class MainActivity : FragmentActivity() {
             downloadedApk = null
 
             try {
-                val workName = "overtimebd-apk-${update.version}"
-                val request = OneTimeWorkRequestBuilder<ApkDownloadWorker>()
-                    .setInputData(
-                        workDataOf(
-                            ApkDownloadWorker.KEY_URL to update.apkUrl,
-                            ApkDownloadWorker.KEY_VERSION to update.version
-                        )
-                    )
-                    .setConstraints(
-                        Constraints.Builder()
-                            .setRequiredNetworkType(NetworkType.CONNECTED)
-                            .build()
-                    )
-                    .setBackoffCriteria(
-                        BackoffPolicy.EXPONENTIAL,
-                        30,
-                        java.util.concurrent.TimeUnit.SECONDS
-                    )
-                    .build()
+                val file = withContext(Dispatchers.IO) {
+                    val directory = getExternalFilesDir("updates")
+                        ?: throw IOException("ডাউনলোডের জন্য স্টোরেজ পাওয়া যায়নি।")
+                    if (!directory.exists() && !directory.mkdirs()) {
+                        throw IOException("ডাউনলোড ফোল্ডার তৈরি করা যায়নি।")
+                    }
 
-                val workManager = WorkManager.getInstance(applicationContext)
-                workManager.enqueueUniqueWork(workName, ExistingWorkPolicy.KEEP, request)
+                    val safeVersion = update.version.replace(Regex("[^0-9.]"), "_")
+                    val target = File(directory, "overtimebd-$safeVersion.apk")
+                    val temporary = File(directory, "overtimebd-$safeVersion.apk.part")
+                    temporary.delete()
 
-                val completedWork = workManager.getWorkInfosForUniqueWorkFlow(workName)
-                    .onEach { workInfos ->
-                        workInfos.firstOrNull()?.let { info ->
-                            downloadProgress = info.progress
-                                .getInt(ApkDownloadWorker.KEY_PROGRESS, 0)
-                                .coerceIn(0, 100)
+                    var connection: HttpURLConnection? = null
+                    try {
+                        connection = (URL(update.apkUrl).openConnection() as HttpURLConnection).apply {
+                            requestMethod = "GET"
+                            connectTimeout = 20_000
+                            readTimeout = 60_000
+                            instanceFollowRedirects = true
+                            setRequestProperty("Accept", "application/vnd.android.package-archive")
                         }
-                    }
-                    .first { workInfos -> workInfos.any { it.state.isFinished } }
-                    .first()
-
-                when (completedWork.state) {
-                    WorkInfo.State.SUCCEEDED -> {
-                        val path = completedWork.outputData
-                            .getString(ApkDownloadWorker.KEY_OUTPUT_PATH)
-                        val file = path?.let(::File)
-                        if (file == null || !file.exists() || file.length() <= 0L) {
-                            throw IllegalStateException("ডাউনলোড করা APK ফাইলটি পাওয়া যায়নি।")
+                        if (connection.responseCode !in 200..299) {
+                            throw IOException("সার্ভার ডাউনলোড গ্রহণ করেনি (HTTP ${connection.responseCode})।")
                         }
-                        downloadedApk = file
-                        downloadProgress = 100
-                    }
-                    WorkInfo.State.FAILED -> {
-                        downloadError = completedWork.outputData
-                            .getString(ApkDownloadWorker.KEY_ERROR)
-                            ?: "ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
-                    }
-                    WorkInfo.State.CANCELLED -> {
-                        downloadError = "ডাউনলোড বাতিল করা হয়েছে। আবার চেষ্টা করুন।"
-                    }
-                    else -> {
-                        downloadError = "ডাউনলোড সম্পন্ন হয়নি। আবার চেষ্টা করুন।"
+
+                        val totalBytes = connection.contentLengthLong
+                        var downloadedBytes = 0L
+                        connection.inputStream.use { input ->
+                            temporary.outputStream().buffered().use { output ->
+                                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                                while (true) {
+                                    currentCoroutineContext().ensureActive()
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    output.write(buffer, 0, count)
+                                    downloadedBytes += count
+
+                                    val percent = if (totalBytes > 0L) {
+                                        ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(0, 99)
+                                    } else {
+                                        0
+                                    }
+                                    withContext(Dispatchers.Main) {
+                                        downloadProgress = percent
+                                    }
+                                }
+                            }
+                        }
+
+                        if (downloadedBytes <= 0L ||
+                            (totalBytes > 0L && downloadedBytes != totalBytes)
+                        ) {
+                            throw IOException("APK ফাইলটি সম্পূর্ণ ডাউনলোড হয়নি।")
+                        }
+                        if (target.exists() && !target.delete()) {
+                            throw IOException("আগের APK ফাইল সরানো যায়নি।")
+                        }
+                        if (!temporary.renameTo(target)) {
+                            throw IOException("ডাউনলোড করা APK সংরক্ষণ করা যায়নি।")
+                        }
+                        target
+                    } catch (error: Exception) {
+                        temporary.delete()
+                        throw error
+                    } finally {
+                        connection?.disconnect()
                     }
                 }
+
+                if (!file.exists() || file.length() <= 0L) {
+                    throw IOException("ডাউনলোড করা APK ফাইলটি পাওয়া যায়নি।")
+                }
+                downloadedApk = file
+                downloadProgress = 100
             } catch (e: Exception) {
-                Log.e("MainActivity", "WorkManager APK download failed", e)
+                Log.e("MainActivity", "APK download failed", e)
                 downloadError = e.message ?: "ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।"
             } finally {
                 isDownloadingUpdate = false
