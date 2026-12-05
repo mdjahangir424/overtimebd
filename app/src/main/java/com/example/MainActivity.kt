@@ -48,6 +48,8 @@ import java.io.File
 class MainActivity : FragmentActivity() {
 
     private var availableUpdate by mutableStateOf<AppUpdate?>(null)
+    private var isCheckingUpdates by mutableStateOf(false)
+    private var updateCheckMessage by mutableStateOf<String?>(null)
     private var isDownloadingUpdate by mutableStateOf(false)
     private var downloadProgress by mutableStateOf(0)
     private var downloadError by mutableStateOf<String?>(null)
@@ -79,12 +81,14 @@ class MainActivity : FragmentActivity() {
             Log.w("MainActivity", "Firebase Messaging is not ready", e)
         }
 
-        lifecycleScope.launch {
-            availableUpdate = UpdateChecker.check(this@MainActivity)
-        }
+        checkForUpdates(manual = false)
 
         setContent {
-            OvertimeBDAppRoot(initialFirebaseState = firebaseInitResult)
+            OvertimeBDAppRoot(
+                initialFirebaseState = firebaseInitResult,
+                onCheckForUpdates = { checkForUpdates(manual = true) },
+                isCheckingForUpdates = isCheckingUpdates
+            )
             availableUpdate?.let { update ->
                 AlertDialog(
                     onDismissRequest = {
@@ -144,6 +148,18 @@ class MainActivity : FragmentActivity() {
                     })
                 )
             }
+            updateCheckMessage?.let { message ->
+                AlertDialog(
+                    onDismissRequest = { updateCheckMessage = null },
+                    title = { Text("আপডেট চেক") },
+                    text = { Text(message) },
+                    confirmButton = {
+                        TextButton(onClick = { updateCheckMessage = null }) {
+                            Text("ঠিক আছে")
+                        }
+                    }
+                )
+            }
         }
 
         // Android 13+ requires runtime permission before visible FCM notifications can appear.
@@ -151,6 +167,30 @@ class MainActivity : FragmentActivity() {
             !ReminderScheduler.hasNotificationPermission(this)
         ) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (isCheckingUpdates) return
+        lifecycleScope.launch {
+            isCheckingUpdates = true
+            if (manual) updateCheckMessage = null
+            try {
+                when (val result = UpdateChecker.checkDetailed(this@MainActivity)) {
+                    is com.example.sromiksathi.core.update.UpdateCheckResult.Available -> {
+                        availableUpdate = result.update
+                        updateCheckMessage = null
+                    }
+                    com.example.sromiksathi.core.update.UpdateCheckResult.UpToDate -> {
+                        if (manual) updateCheckMessage = "আপনি সর্বশেষ ভার্সন ব্যবহার করছেন।"
+                    }
+                    com.example.sromiksathi.core.update.UpdateCheckResult.Failed -> {
+                        if (manual) updateCheckMessage = "আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+                    }
+                }
+            } finally {
+                isCheckingUpdates = false
+            }
         }
     }
 
@@ -296,9 +336,7 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra("open_update", false)) {
-            lifecycleScope.launch {
-                availableUpdate = UpdateChecker.check(this@MainActivity)
-            }
+            checkForUpdates(manual = true)
         }
     }
 
