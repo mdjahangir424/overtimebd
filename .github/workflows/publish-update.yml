@@ -1,0 +1,103 @@
+name: Publish Overtime BD update metadata and notify users
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  publish-update:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Read published release and prepare update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json name,body,url,tagName,assets > /tmp/release.json
+          node <<'NODE'
+          const fs = require('fs');
+          const release = JSON.parse(fs.readFileSync('/tmp/release.json', 'utf8'));
+          const apk = release.assets.find(asset => asset.name.toLowerCase().endsWith('.apk'));
+          if (!apk) throw new Error('Published release does not contain an APK asset.');
+          const version = release.tagName.replace(/^v/i, '');
+          const notes = (release.body || 'নতুন সংস্করণে উন্নয়ন ও বাগ সংশোধন করা হয়েছে।').trim();
+          const mandatory = /\[MANDATORY\]/i.test(notes);
+          const cleanNotes = notes.replace(/\[MANDATORY\]/ig, '').trim();
+          fs.mkdirSync('docs', { recursive: true });
+          fs.writeFileSync('docs/update.json', JSON.stringify({
+            app: 'Overtime BD',
+            package_name: 'com.jannasoft.overtimebd',
+            version,
+            title: release.name || `Overtime BD ${version}`,
+            notes: cleanNotes,
+            mandatory,
+            release_url: release.url,
+            apk_url: apk.url,
+            published_at: new Date().toISOString()
+          }, null, 2) + '\n');
+          console.log(`Prepared update metadata for ${version}`);
+          NODE
+
+      - name: Publish update.json to GitHub Pages source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/update.json
+          if git diff --cached --quiet; then
+            echo "Update metadata is already current."
+          else
+            git commit -m "chore: publish Overtime BD update metadata for ${{ github.event.release.tag_name }}"
+            git push origin HEAD:main
+          fi
+
+      - name: Install Firebase Admin SDK
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          npm init -y
+          npm install --no-save firebase-admin
+
+      - name: Send Firebase topic notification
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          node <<'NODE'
+          const admin = require('firebase-admin');
+          const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+          admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+          const title = process.env.RELEASE_NAME || `Overtime BD ${process.env.RELEASE_TAG}`;
+          const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
+            .replace(/\[MANDATORY\]/ig, '').trim().slice(0, 180);
+          admin.messaging().send({
+            topic: 'overtimebd_updates',
+            notification: { title: 'Overtime BD: নতুন আপডেট', body: `${title} — ${body}` },
+            data: {
+              type: 'app_update',
+              version: process.env.RELEASE_TAG.replace(/^v/i, ''),
+              release_tag: process.env.RELEASE_TAG
+            },
+            android: { priority: 'high' }
+          }).then(id => {
+            console.log('FCM message sent:', id);
+            return admin.app().delete();
+          }).catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE
+
+      - name: Explain skipped push notification
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON == '' }}
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON is not configured. In-app update metadata was published, but FCM push was skipped."
