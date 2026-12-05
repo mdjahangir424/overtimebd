@@ -9,6 +9,10 @@ on:
         description: 'Published release tag (for example v1.1.2)'
         required: true
         type: string
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-update.yml'
 
 permissions:
   contents: write
@@ -25,6 +29,20 @@ jobs:
         with:
           ref: main
 
+      - name: Resolve release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then
+            RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
+            if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
+              echo "::error::No published GitHub release was found."
+              exit 1
+            fi
+            echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          fi
+          echo "Using release tag: $RELEASE_TAG"
+
       - name: Read published release and prepare update metadata
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,8 +55,8 @@ jobs:
           if (!apk) throw new Error('Published release does not contain an APK asset.');
           const version = release.tagName.replace(/^v/i, '');
           const notes = (release.body || 'নতুন সংস্করণে উন্নয়ন ও বাগ সংশোধন করা হয়েছে।').trim();
-          const mandatory = /\[MANDATORY\]/i.test(notes);
-          const cleanNotes = notes.replace(/\[MANDATORY\]/ig, '').trim();
+          const mandatory = /\\[MANDATORY\\]/i.test(notes);
+          const cleanNotes = notes.replace(/\\[MANDATORY\\]/ig, '').trim();
           fs.mkdirSync('docs', { recursive: true });
           fs.writeFileSync('docs/update.json', JSON.stringify({
             app: 'Overtime BD',
@@ -50,7 +68,7 @@ jobs:
             release_url: release.url,
             apk_url: apk.url,
             published_at: new Date().toISOString()
-          }, null, 2) + '\n');
+          }, null, 2) + '\\n');
           console.log(`Prepared update metadata for ${version}`);
           NODE
 
@@ -85,7 +103,7 @@ jobs:
           const app = initializeApp({ credential: cert(serviceAccount) });
           const title = process.env.RELEASE_NAME || `Overtime BD ${process.env.RELEASE_TAG}`;
           const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
-            .replace(/\[MANDATORY\]/ig, '').trim().slice(0, 180);
+            .replace(/\\[MANDATORY\\]/ig, '').trim().slice(0, 180);
           getMessaging(app).send({
             topic: 'overtimebd_updates',
             notification: { title: 'Overtime BD: নতুন আপডেট', body: `${title} — ${body}` },
