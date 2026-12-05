@@ -1,0 +1,11 @@
+{
+  "app": "Overtime BD",
+  "package_name": "com.jannasoft.overtimebd",
+  "version": "1.1.2",
+  "title": "Overtime BD v1.1.2",
+  "notes": "Overtime BD v1.1.2 🚀\r\n\r\nYour Work, Your Companion — আপনার কাজ, আপনার সাথী।\r\n\r\nOvertime BD-এর v1.1.2 সংস্করণে যুক্ত হয়েছে Automatic App Update System এবং Firebase Push Notification Support। এখন থেকে নতুন আপডেট প্রকাশিত হলে ব্যবহারকারীরা অ্যাপের মধ্যেই আপডেটের তথ্য ও নোটিফিকেশন পেতে পারবেন।\r\n\r\n✨ What's New\r\n\r\n- Automatic Update Checker: নতুন সংস্করণ উপলব্ধ হলে অ্যাপ স্বয়ংক্রিয়ভাবে শনাক্ত করবে।\r\n- In-App Update Dialog: নতুন আপডেটের তথ্য ও Release Notes অ্যাপের মধ্যেই দেখা যাবে।\r\n- Direct APK Download: অ্যাপ থেকেই নতুন APK ডাউনলোড করার সুবিধা।\r\n- Firebase Push Notifications: নতুন আপডেট প্রকাশিত হলে Push Notification পাঠানোর ব্যবস্থা।\r\n- Update Notifications: আপডেট সংক্রান্ত নোটিফিকেশন পাওয়ার সুবিধা।\r\n- Improved Update Experience: ভবিষ্যতের অ্যাপ আপডেট আরও সহজ ও দ্রুত করার ব্যবস্থা।\r\n\r\n🔧 Technical Updates\r\n\r\n- Firebase Cloud Messaging (FCM) Integration\r\n- GitHub Releases Integration\r\n- Automated Update Metadata Publishing\r\n- Android Notification Permission Support\r\n- Improved Version Checking System\r\n\r\n📱 App Information\r\n\r\n- App Name: Overtime BD\r\n- Version: 1.1.2\r\n- Version Code: 4\r\n- Platform: Android\r\n- Package ID: \"com.jannasoft.overtimebd\"\r\n\r\n⚠️ Important Note\r\n\r\nএই সংস্করণে প্রথমবারের মতো Automatic Update System যুক্ত হয়েছে। তাই v1.1.1 বা তার আগের সংস্করণ ব্যবহারকারীদের একবার ম্যানুয়ালি v1.1.2 ইনস্টল করতে হবে। এরপরের আপডেটগুলো অ্যাপের মাধ্যমে শনাক্ত করা যাবে।\r\n\r\nAndroid-এর নিরাপত্তা ব্যবস্থার কারণে APK ইনস্টল করার সময় ব্যবহারকারীকে নিজে ইনস্টল অনুমতি দিতে হবে।\r\n\r\n🙏 Thank You\r\n\r\nOvertime BD ব্যবহার করার জন্য ধন্যবাদ। আপনাদের কাজকে আরও সহজ করতে আমরা নিয়মিত নতুন ফিচার ও উন্নতি নিয়ে আসছি।\r\n\r\nDeveloped by JannaSoft Technologies Limited",
+  "mandatory": false,
+  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.2",
+  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.2/app-release.apk",
+  "published_at": "2026-12-05T09:36:56.544Z"
+}
