@@ -13,8 +13,8 @@
 
 **Overtime BD** বাংলাদেশের গার্মেন্টস ও অন্যান্য শ্রমজীবী মানুষের দৈনন্দিন হাজিরা, ওভারটাইম, বেতন, দোকানের বাকি, ধার-দেনা এবং ব্যক্তিগত আয়-ব্যয়ের হিসাব সংরক্ষণ ও পর্যালোচনার জন্য তৈরি একটি Android অ্যাপ।
 
-- **বর্তমান ভার্সন:** 1.1.1
-- **Version code:** 3
+- **বর্তমান ভার্সন:** 1.1.2
+- **Version code:** 4
 - **Android application ID:** `com.jannasoft.overtimebd`
 - **Firebase project:** `overtime-bd`
 - **অবস্থা:** Active development
@@ -34,6 +34,9 @@ APK ডাউনলোড করে Android ফোনে ইনস্টল ক�
 - দোকানের বাকি এবং ধার-দেনার হিসাব
 - রিপোর্ট, Backup ও Restore সুবিধা
 - দৈনিক ওভারটাইম, বেতন এবং বকেয়া/ধারের Reminder ও Android notification
+- Automatic Update Checker: অ্যাপ চালুর সময় নতুন সংস্করণ যাচাই
+- About সেকশন থেকে ম্যানুয়ালি Update Check
+- অ্যাপের ভিতরে APK ডাউনলোড, progress tracking এবং Android Package Installer দিয়ে ইনস্টল
 - Notification Center: unread count, Mark All as Read, individual delete এবং Clear Read
 - Google Sign-In এবং Guest Mode
 - Signed-in ব্যবহারকারীর notification history Firestore-এ sync; Guest Mode-এ history ডিভাইসে সংরক্ষিত
@@ -75,6 +78,8 @@ overtimebd/
 │       ├── res/
 │       └── AndroidManifest.xml
 ├── docs/
+│   ├── AUTOMATIC_UPDATES.md
+│   └── update.json                 # GitHub Pages update metadata
 ├── firestore.rules
 ├── firestore.test.js
 ├── firebase.json
@@ -152,6 +157,7 @@ GitHub repository-এর **Settings → Secrets and variables → Actions**-এ 
 | `RELEASE_KEYSTORE_BASE64` | Release upload keystore (.jks)-এর Base64 content |
 | `STORE_PASSWORD` | Keystore store password |
 | `KEY_PASSWORD` | `upload` alias-এর key password |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Optional: update release-এর FCM push notification পাঠানোর Firebase service-account JSON |
 
 Release signing configuration-এ key alias `upload` ব্যবহৃত হয়। ভবিষ্যৎ আপডেটে একই upload keystore ব্যবহার করুন; keystore ও password নিরাপদ স্থানে backup রাখুন।
 
@@ -165,6 +171,21 @@ Workflow চালানোর নিয়ম:
    - `overtime-bd-release-aab`
 
 Google Play Console-এ upload করার জন্য AAB ব্যবহার করুন। APK সরাসরি Android device-এ install করার জন্য।
+
+## App update system
+
+Overtime BD-এর update metadata GitHub Pages-এর `docs/update.json` ফাইলে প্রকাশিত হয়। অ্যাপ চালু হলে এটি নতুন সংস্করণ পরীক্ষা করে; ব্যবহারকারী About স্ক্রিনের **আপডেট চেক করুন** অপশন থেকেও ম্যানুয়ালি পরীক্ষা করতে পারবেন।
+
+নতুন সংস্করণ পাওয়া গেলে অ্যাপের update dialog থেকে APK ডাউনলোড করা যায়। ডাউনলোডের অগ্রগতি অ্যাপের ভিতরে দেখা যায় এবং ডাউনলোড শেষে **এখন ইনস্টল করুন** চাপলে Android Package Installer খোলে। Android-এর নিরাপত্তা নীতিমালা অনুযায়ী প্রয়োজন হলে “Install unknown apps” অনুমতি দিতে হবে এবং ইনস্টলেশন ব্যবহারকারীকে নিশ্চিত করতে হবে; অ্যাপ নীরবে আপডেট ইনস্টল করে না।
+
+- GitHub Release publish হলে `.github/workflows/publish-update.yml` workflow release asset থেকে `docs/update.json` তৈরি/আপডেট করে।
+- Firebase service account secret configure থাকলে workflow `overtimebd_updates` topic-এ FCM push notification পাঠায়।
+- পুরোনো APK আপডেট করার জন্য একই application ID এবং একই release signing key ব্যবহার করা আবশ্যক।
+- সম্পূর্ণ release ও update publishing নির্দেশনা: [docs/AUTOMATIC_UPDATES.md](docs/AUTOMATIC_UPDATES.md)
+
+### Update notification secret
+
+Push notification পাঠাতে Actions secret `FIREBASE_SERVICE_ACCOUNT_JSON`-এ Firebase service-account JSON-এর সম্পূর্ণ content রাখুন। Secret না থাকলেও update metadata প্রকাশ ও অ্যাপের update checking কাজ করবে; শুধু FCM push পাঠানো হবে না।
 
 ## Notification history and sync
 

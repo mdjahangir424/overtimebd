@@ -1,4 +1,4 @@
-# Gradle / Android build outputs
+# Gradle and Android build output
 .gradle/
 .kotlin/
 **/build/
@@ -7,29 +7,40 @@ out/
 .cxx/
 .captures/
 captures/
+*.apk
+*.aab
+*.ap_
 
-# Android Studio / IntelliJ
+# Android Studio / IntelliJ / local IDE state
 .idea/
 *.iml
+*.ipr
+*.iws
 .DS_Store
+Thumbs.db
+.fleet/
 
-# Local Android SDK configuration
+# Local Android SDK and machine-specific configuration
 local.properties
 
-# Firebase configuration and local Firebase tooling
+# Firebase local configuration and emulator/debug output
 app/google-services.json
 .firebase/
 firebase-debug.log
+firebase-debug.*.log
 firestore-debug.log
 ui-debug.log
 
-# Environment files (keep examples/templates tracked)
+# Local environment and secret property files
 .env
 .env.*
 !.env.example
 !.env.template
+secrets.properties
+keystore.properties
+*.properties.local
 
-# Signing credentials, keystores and private keys
+# Signing keys, certificates, service-account files and private credentials
 *.jks
 *.keystore
 *.p12
@@ -42,12 +53,19 @@ secrets/
 **/service-account*.json
 **/*serviceAccount*.json
 
-# Logs and crash reports
+# Logs, crash dumps and temporary files
 *.log
 *-debug.log
 *.hprof
+*.tmp
+*.swp
+*.swo
+*~
 
-# Python bytecode and generated documentation assets
+# Python cache / generated local documentation artifacts
 __pycache__/
 *.py[cod]
 docs/play-store/source/out/
+
+# Keep tracked deployment metadata and public source templates.
+# docs/update.json is intentionally NOT ignored because GitHub Pages serves it.
