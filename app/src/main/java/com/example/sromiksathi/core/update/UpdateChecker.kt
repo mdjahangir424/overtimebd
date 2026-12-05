@@ -34,27 +34,47 @@ object UpdateChecker {
             if (connection.responseCode !in 200..299) return@withContext null
 
             val payload = connection.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(payload)
-            val latestVersion = json.optString("version").removePrefix("v")
-            if (latestVersion.isBlank()) return@withContext null
-
-            val currentVersion = currentVersionName(context)
-            if (compareVersions(latestVersion, currentVersion) <= 0) return@withContext null
-
-            AppUpdate(
-                version = latestVersion,
-                title = json.optString("title", "Overtime BD $latestVersion"),
-                notes = json.optString("notes", "নতুন সংস্করণ উপলভ্য।"),
-                releaseUrl = json.optString("release_url"),
-                apkUrl = json.optString("apk_url"),
-                mandatory = json.optBoolean("mandatory", false)
-            ).takeIf { it.apkUrl.startsWith("https://") }
+            parseUpdate(payload, currentVersionName(context), context.packageName)
         } catch (_: Exception) {
             null // Update checks must never block app startup or normal app use.
         } finally {
             connection?.disconnect()
         }
     }
+
+    internal fun parseUpdate(
+        payload: String,
+        currentVersion: String,
+        expectedPackageName: String
+    ): AppUpdate? {
+        return try {
+            val json = JSONObject(payload)
+            val packageName = json.optString("package_name")
+            if (packageName != expectedPackageName) return null
+
+            val latestVersion = json.optString("version").removePrefix("v")
+            if (!isValidVersion(latestVersion) ||
+                compareVersions(latestVersion, currentVersion) <= 0
+            ) return null
+
+            val apkUrl = json.optString("apk_url")
+            if (!apkUrl.startsWith("https://", ignoreCase = true)) return null
+
+            AppUpdate(
+                version = latestVersion,
+                title = json.optString("title").ifBlank { "Overtime BD $latestVersion" },
+                notes = json.optString("notes").ifBlank { "নতুন সংস্করণ উপলভ্য।" },
+                releaseUrl = json.optString("release_url"),
+                apkUrl = apkUrl,
+                mandatory = json.optBoolean("mandatory", false)
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun isValidVersion(version: String): Boolean =
+        version.matches(Regex("^\\d+(?:\\.\\d+)*$"))
 
     private fun currentVersionName(context: Context): String {
         val info = if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -69,9 +89,9 @@ object UpdateChecker {
         return info.versionName ?: "0.0.0"
     }
 
-    private fun compareVersions(left: String, right: String): Int {
-        val a = left.split(".", "-", "+").map { it.toIntOrNull() ?: 0 }
-        val b = right.split(".", "-", "+").map { it.toIntOrNull() ?: 0 }
+    internal fun compareVersions(left: String, right: String): Int {
+        val a = left.split(".").map { it.toIntOrNull() ?: 0 }
+        val b = right.split(".").map { it.toIntOrNull() ?: 0 }
         for (index in 0 until maxOf(a.size, b.size)) {
             val result = (a.getOrElse(index) { 0 }).compareTo(b.getOrElse(index) { 0 })
             if (result != 0) return result
