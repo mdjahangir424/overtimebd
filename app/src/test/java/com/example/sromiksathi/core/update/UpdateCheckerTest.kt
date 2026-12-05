@@ -86,12 +86,12 @@ class UpdateCheckerTest {
 
     private fun metadata(
         version: String,
-        package: String = packageName,
+        packageName: String = this.packageName,
         apkUrl: String = "https://example.com/app.apk",
         mandatory: Boolean = false
     ): String = """
         {
-          "package_name": "$package",
+          "package_name": "$packageName",
           "version": "$version",
           "title": "",
           "notes": "",
