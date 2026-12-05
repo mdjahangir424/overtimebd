@@ -3,9 +3,13 @@
 ## How it works
 
 1. The Android app checks `/update.json` on GitHub Pages at startup.
-2. If the published version is newer, an in-app update dialog appears with release notes and the APK download link.
-3. The app subscribes to the Firebase Cloud Messaging topic `overtimebd_updates`.
-4. Publishing a GitHub Release updates `docs/update.json` and sends a topic notification when the Firebase service-account secret is configured.
+2. If the published version is newer, an in-app update dialog appears with release notes.
+3. Selecting **আপডেট ডাউনলোড** starts an Android DownloadManager download into the app-specific `updates` folder. Progress is shown in the dialog and Android also displays a download notification.
+4. When the download completes, the dialog offers **এখন ইনস্টল করুন**. The APK is opened through the app's non-exported AndroidX FileProvider.
+5. Android may ask the user to allow this app to install unknown apps. The app opens that system settings page and continues to the package installer after the user grants permission.
+6. The user must confirm installation in Android. The app never silently installs APKs.
+
+The update APK must use the same Android application ID and signing certificate as the installed app. Android will reject an APK signed with a different key. The app-specific download directory is private to Overtime BD; no broad storage permission is requested.
 
 ## Required GitHub Actions secret for push notifications
 
@@ -24,10 +28,8 @@ If the secret is not configured, release metadata is still published and in-app 
 3. Publish a GitHub Release with a tag such as `v1.1.2` and attach the signed `app-release.apk` asset.
 4. The `publish-update.yml` workflow creates `docs/update.json` from the published release and sends the FCM topic notification. Add `[MANDATORY]` anywhere in the release description to make the in-app dialog non-dismissible.
 
-The APK must use the same Android application ID and signing certificate as the installed app. Android will not install an update signed with a different key.
-
 ## Important first rollout limitation
 
 The update checker and FCM topic subscription are part of the new Android app code. Existing installations on v1.1.1 must install the first update-enabled APK once (v1.1.2) before they can receive topic notifications or perform in-app checks. After that, future releases are detected automatically.
 
-Android requires the user to approve installation from the browser/download source. This system does not silently install APK files. Android 13 and newer also require notification permission for visible push notifications.
+Android 13 and newer also require notification permission for visible push notifications.
