@@ -1,14 +1,11 @@
 package com.example
 
 import android.Manifest
-import android.app.DownloadManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -18,6 +15,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -29,20 +29,28 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.example.sromiksathi.OvertimeBDAppRoot
 import com.example.sromiksathi.core.datastore.SettingsRepository
 import com.example.sromiksathi.core.firebase.FirebaseBootstrap
+import com.example.sromiksathi.core.update.ApkDownloadWorker
 import com.example.sromiksathi.core.update.AppUpdate
 import com.example.sromiksathi.core.update.UpdateChecker
 import com.example.sromiksathi.notifications.ReminderPlanner
 import com.example.sromiksathi.notifications.ReminderScheduler
 import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : FragmentActivity() {
@@ -98,7 +106,13 @@ class MainActivity : FragmentActivity() {
                     text = {
                         Column {
                             Text("${update.title}  (v${update.version})")
-                            Text(update.notes)
+                            Column(
+                                modifier = androidx.compose.ui.Modifier
+                                    .heightIn(max = 220.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(update.notes)
+                            }
                             if (update.mandatory) {
                                 Text("অ্যাপটি ব্যবহার চালিয়ে যেতে আপডেট ইনস্টল করুন।")
                             }
@@ -196,91 +210,73 @@ class MainActivity : FragmentActivity() {
 
     private fun downloadUpdate(update: AppUpdate) {
         if (isDownloadingUpdate) return
+
         lifecycleScope.launch {
+            isDownloadingUpdate = true
+            downloadProgress = 0
+            downloadError = null
+            downloadedApk = null
+
             try {
-                isDownloadingUpdate = true
-                downloadProgress = 0
-                downloadError = null
-                downloadedApk = null
-
-                val apkFile = withContext(Dispatchers.IO) {
-                    val directory = getExternalFilesDir("updates")
-                        ?: throw IllegalStateException("ডাউনলোডের জন্য স্টোরেজ পাওয়া যায়নি।")
-                    if (!directory.exists() && !directory.mkdirs()) {
-                        throw IllegalStateException("ডাউনলোড ফোল্ডার তৈরি করা যায়নি।")
-                    }
-                    val safeVersion = update.version.replace(Regex("[^0-9.]"), "_")
-                    val fileName = "overtimebd-$safeVersion.apk"
-                    val targetFile = File(directory, fileName)
-                    if (targetFile.exists()) targetFile.delete()
-
-                    val request = DownloadManager.Request(Uri.parse(update.apkUrl))
-                        .setTitle("Overtime BD v${update.version}")
-                        .setDescription("অ্যাপ আপডেট ডাউনলোড হচ্ছে")
-                        .setMimeType("application/vnd.android.package-archive")
-                        .setNotificationVisibility(
-                            DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                val workName = "overtimebd-apk-${update.version}"
+                val request = OneTimeWorkRequestBuilder<ApkDownloadWorker>()
+                    .setInputData(
+                        workDataOf(
+                            ApkDownloadWorker.KEY_URL to update.apkUrl,
+                            ApkDownloadWorker.KEY_VERSION to update.version
                         )
-                        .setAllowedOverMetered(true)
-                        .setAllowedOverRoaming(false)
-                        .setDestinationInExternalFilesDir(
-                            this@MainActivity,
-                            "updates",
-                            fileName
-                        )
+                    )
+                    .setConstraints(
+                        Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    )
+                    .setBackoffCriteria(
+                        BackoffPolicy.EXPONENTIAL,
+                        30,
+                        java.util.concurrent.TimeUnit.SECONDS
+                    )
+                    .build()
 
-                    val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-                    val id = manager.enqueue(request)
+                val workManager = WorkManager.getInstance(applicationContext)
+                workManager.enqueueUniqueWork(workName, ExistingWorkPolicy.KEEP, request)
 
-                    while (true) {
-                        val query = DownloadManager.Query().setFilterById(id)
-                        val cursor = manager.query(query)
-                        if (cursor == null) {
-                            throw IllegalStateException("ডাউনলোডের অবস্থা যাচাই করা যায়নি।")
-                        }
-                        var status = -1
-                        var progress = 0
-                        var reason = 0
-                        cursor.use {
-                            if (!it.moveToFirst()) {
-                                throw IllegalStateException("ডাউনলোড পাওয়া যায়নি।")
-                            }
-                            status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                            val downloaded = it.getLong(
-                                it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
-                            )
-                            val total = it.getLong(
-                                it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
-                            )
-                            if (total > 0L) progress = ((downloaded * 100L) / total).toInt()
-                            reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
-                        }
-                        withContext(Dispatchers.Main) { downloadProgress = progress.coerceIn(0, 100) }
-
-                        when (status) {
-                            DownloadManager.STATUS_SUCCESSFUL -> {
-                                if (!targetFile.exists() || targetFile.length() <= 0L) {
-                                    throw IllegalStateException("ডাউনলোড করা APK ফাইলটি পাওয়া যায়নি।")
-                                }
-                                return@withContext targetFile
-                            }
-                            DownloadManager.STATUS_FAILED -> {
-                                throw IllegalStateException("ডাউনলোড ব্যর্থ হয়েছে (কোড: $reason)। আবার চেষ্টা করুন।")
-                            }
-                            DownloadManager.STATUS_PAUSED,
-                            DownloadManager.STATUS_PENDING,
-                            DownloadManager.STATUS_RUNNING -> delay(600)
-                            else -> throw IllegalStateException("ডাউনলোড বন্ধ হয়ে গেছে।")
+                val completedWork = workManager.getWorkInfosForUniqueWorkFlow(workName)
+                    .onEach { workInfos ->
+                        workInfos.firstOrNull()?.let { info ->
+                            downloadProgress = info.progress
+                                .getInt(ApkDownloadWorker.KEY_PROGRESS, 0)
+                                .coerceIn(0, 100)
                         }
                     }
-                    @Suppress("UNREACHABLE_CODE")
-                    targetFile
+                    .first { workInfos -> workInfos.any { it.state.isFinished } }
+                    .first()
+
+                when (completedWork.state) {
+                    WorkInfo.State.SUCCEEDED -> {
+                        val path = completedWork.outputData
+                            .getString(ApkDownloadWorker.KEY_OUTPUT_PATH)
+                        val file = path?.let(::File)
+                        if (file == null || !file.exists() || file.length() <= 0L) {
+                            throw IllegalStateException("ডাউনলোড করা APK ফাইলটি পাওয়া যায়নি।")
+                        }
+                        downloadedApk = file
+                        downloadProgress = 100
+                    }
+                    WorkInfo.State.FAILED -> {
+                        downloadError = completedWork.outputData
+                            .getString(ApkDownloadWorker.KEY_ERROR)
+                            ?: "ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
+                    }
+                    WorkInfo.State.CANCELLED -> {
+                        downloadError = "ডাউনলোড বাতিল করা হয়েছে। আবার চেষ্টা করুন।"
+                    }
+                    else -> {
+                        downloadError = "ডাউনলোড সম্পন্ন হয়নি। আবার চেষ্টা করুন।"
+                    }
                 }
-
-                downloadedApk = apkFile
-                downloadProgress = 100
             } catch (e: Exception) {
-                Log.e("MainActivity", "In-app APK download failed", e)
+                Log.e("MainActivity", "WorkManager APK download failed", e)
                 downloadError = e.message ?: "ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।"
             } finally {
                 isDownloadingUpdate = false

@@ -95,6 +95,8 @@ dependencies {
   implementation(libs.firebase.firestore)
   implementation(libs.firebase.auth)
   implementation("com.google.firebase:firebase-messaging")
+  implementation("androidx.work:work-runtime-ktx:2.10.1")
+  implementation(libs.okhttp)
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services)
   implementation(libs.googleid)
