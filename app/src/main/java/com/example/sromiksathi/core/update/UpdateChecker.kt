@@ -17,11 +17,24 @@ data class AppUpdate(
     val mandatory: Boolean
 )
 
+sealed interface UpdateCheckResult {
+    data class Available(val update: AppUpdate) : UpdateCheckResult
+    data object UpToDate : UpdateCheckResult
+    data object Failed : UpdateCheckResult
+}
+
 object UpdateChecker {
     private const val UPDATE_URL =
         "https://mdjahangir424.github.io/overtimebd/update.json"
 
-    suspend fun check(context: Context): AppUpdate? = withContext(Dispatchers.IO) {
+    suspend fun check(context: Context): AppUpdate? =
+        when (val result = checkDetailed(context)) {
+            is UpdateCheckResult.Available -> result.update
+            UpdateCheckResult.UpToDate,
+            UpdateCheckResult.Failed -> null
+        }
+
+    suspend fun checkDetailed(context: Context): UpdateCheckResult = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         try {
             connection = (URL(UPDATE_URL).openConnection() as HttpURLConnection).apply {
@@ -31,12 +44,14 @@ object UpdateChecker {
                 setRequestProperty("Accept", "application/json")
                 setRequestProperty("Cache-Control", "no-cache")
             }
-            if (connection.responseCode !in 200..299) return@withContext null
+            if (connection.responseCode !in 200..299) return@withContext UpdateCheckResult.Failed
 
             val payload = connection.inputStream.bufferedReader().use { it.readText() }
-            parseUpdate(payload, currentVersionName(context), context.packageName)
+            val update = parseUpdate(payload, currentVersionName(context), context.packageName)
+            if (update == null) UpdateCheckResult.UpToDate
+            else UpdateCheckResult.Available(update)
         } catch (_: Exception) {
-            null // Update checks must never block app startup or normal app use.
+            UpdateCheckResult.Failed
         } finally {
             connection?.disconnect()
         }
