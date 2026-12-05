@@ -22,7 +22,7 @@ If the secret is not configured, release metadata is still published and in-app 
 1. Build and sign the APK with the same release keystore used for the currently published app.
 2. Increase `versionCode` and `versionName` in `app/build.gradle.kts`.
 3. Publish a GitHub Release with a tag such as `v1.1.2` and attach the signed `app-release.apk` asset.
-4. The `publish-update.yml` workflow creates `docs/update.json` from the published release and sends the FCM topic notification.
+4. The `publish-update.yml` workflow creates `docs/update.json` from the published release and sends the FCM topic notification. Add `[MANDATORY]` anywhere in the release description to make the in-app dialog non-dismissible.
 
 The APK must use the same Android application ID and signing certificate as the installed app. Android will not install an update signed with a different key.
 
