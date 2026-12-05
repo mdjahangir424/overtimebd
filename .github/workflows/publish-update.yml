@@ -55,8 +55,8 @@ jobs:
           if (!apk) throw new Error('Published release does not contain an APK asset.');
           const version = release.tagName.replace(/^v/i, '');
           const notes = (release.body || 'নতুন সংস্করণে উন্নয়ন ও বাগ সংশোধন করা হয়েছে।').trim();
-          const mandatory = /\\[MANDATORY\\]/i.test(notes);
-          const cleanNotes = notes.replace(/\\[MANDATORY\\]/ig, '').trim();
+          const mandatory = /\[MANDATORY\]/i.test(notes);
+          const cleanNotes = notes.replace(/\[MANDATORY\]/ig, '').trim();
           fs.mkdirSync('docs', { recursive: true });
           fs.writeFileSync('docs/update.json', JSON.stringify({
             app: 'Overtime BD',
@@ -68,7 +68,7 @@ jobs:
             release_url: release.url,
             apk_url: apk.url,
             published_at: new Date().toISOString()
-          }, null, 2) + '\\n');
+          }, null, 2) + '\n');
           console.log(`Prepared update metadata for ${version}`);
           NODE
 
@@ -99,25 +99,48 @@ jobs:
           node <<'NODE'
           const { initializeApp, cert } = require('firebase-admin/app');
           const { getMessaging } = require('firebase-admin/messaging');
-          const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-          const app = initializeApp({ credential: cert(serviceAccount) });
-          const title = process.env.RELEASE_NAME || `Overtime BD ${process.env.RELEASE_TAG}`;
-          const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
-            .replace(/\\[MANDATORY\\]/ig, '').trim().slice(0, 180);
-          getMessaging(app).send({
-            topic: 'overtimebd_updates',
-            notification: { title: 'Overtime BD: নতুন আপডেট', body: `${title} — ${body}` },
-            data: {
-              type: 'app_update',
-              version: process.env.RELEASE_TAG.replace(/^v/i, ''),
-              release_tag: process.env.RELEASE_TAG
-            },
-            android: { priority: 'high' }
-          }).then(id => {
-            console.log('FCM message sent:', id);
-            return app.delete();
-          }).catch(error => {
-            console.error(error);
+
+          async function main() {
+            const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+            if (!rawServiceAccount) {
+              throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is empty.');
+            }
+
+            const serviceAccount = JSON.parse(rawServiceAccount);
+            const app = initializeApp({ credential: cert(serviceAccount) });
+
+            try {
+              const releaseTag = process.env.RELEASE_TAG;
+              if (!releaseTag) throw new Error('RELEASE_TAG is empty.');
+
+              const title = process.env.RELEASE_NAME || `Overtime BD ${releaseTag}`;
+              const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
+                .replace(/\[MANDATORY\]/ig, '')
+                .trim()
+                .slice(0, 180);
+
+              const messageId = await getMessaging(app).send({
+                topic: 'overtimebd_updates',
+                notification: {
+                  title: 'Overtime BD: নতুন আপডেট',
+                  body: `${title} — ${body}`
+                },
+                data: {
+                  type: 'app_update',
+                  version: releaseTag.replace(/^v/i, ''),
+                  release_tag: releaseTag
+                },
+                android: { priority: 'high' }
+              });
+
+              console.log('FCM message sent:', messageId);
+            } finally {
+              await app.delete();
+            }
+          }
+
+          main().catch(error => {
+            console.error('Failed to send Firebase update notification:', error);
             process.exitCode = 1;
           });
           NODE
