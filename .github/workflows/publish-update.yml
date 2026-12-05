@@ -62,7 +62,9 @@ jobs:
 
       - name: Install Firebase Admin SDK
         if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
-        run: npm install --no-save firebase-admin
+        run: |
+          npm init -y
+          npm install --no-save firebase-admin
 
       - name: Send Firebase topic notification
         if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
