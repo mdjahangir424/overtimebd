@@ -59,11 +59,13 @@ jobs:
           fi
 
       - name: Install Firebase Admin SDK
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
         run: npm install --no-save firebase-admin
 
       - name: Send Firebase topic notification
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
@@ -96,5 +98,7 @@ jobs:
           NODE
 
       - name: Explain skipped push notification
-        if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON == '' }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON == '' }}
         run: echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON is not configured. In-app update metadata was published, but FCM push was skipped."
