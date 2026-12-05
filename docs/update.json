@@ -1,11 +1,11 @@
 {
   "app": "Overtime BD",
   "package_name": "com.jannasoft.overtimebd",
-  "version": "1.1.3",
-  "title": "Overtime BD v1.1.3",
-  "notes": "## What's Changed\r\n* fix: harden automatic update release workflow by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/19\r\n* fix: use modular Firebase Admin SDK for update notifications by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/17\r\n* Add automated tests for update metadata validation by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/20\r\n* Add in-app APK download and installation flow by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/21\r\n* Add manual update checker to About screen by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/22\r\n* Update README and strengthen Android gitignore by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/23\r\n* Prepare v1.1.3 update-check test build by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/24\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.2...v1.1.3",
+  "version": "1.1.4",
+  "title": "Overtime BD v1.1.4",
+  "notes": "## What's Changed\r\n* Replace DownloadManager with WorkManager + OkHttp updater by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/25\r\n* Improve update popup layout and scrollable release notes by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/26\r\n* Prepare Overtime BD v1.1.4 release by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/27\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.3...v1.1.4",
   "mandatory": false,
-  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.3",
-  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.3/app-release.apk",
-  "published_at": "2026-12-05T12:30:42.393Z"
+  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.4",
+  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.4/app-release.apk",
+  "published_at": "2026-12-05T13:31:13.986Z"
 }
