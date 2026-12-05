@@ -173,7 +173,11 @@ private data class BottomNavTab(
 )
 
 @Composable
-fun OvertimeBDAppRoot(initialFirebaseState: FirebaseInitResult? = null) {
+fun OvertimeBDAppRoot(
+    initialFirebaseState: FirebaseInitResult? = null,
+    onCheckForUpdates: () -> Unit = {},
+    isCheckingForUpdates: Boolean = false
+) {
     val context = LocalContext.current
     val settingsRepo = remember { SettingsRepository(context.applicationContext) }
     val settings by settingsRepo.settingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -244,7 +248,12 @@ fun OvertimeBDAppRoot(initialFirebaseState: FirebaseInitResult? = null) {
                     }
                 } else {
                     key(user.uid) {
-                        AuthenticatedAppScaffold(currentUserId = user.uid, databaseId = fbState.databaseId)
+                        AuthenticatedAppScaffold(
+                            currentUserId = user.uid,
+                            databaseId = fbState.databaseId,
+                            onCheckForUpdates = onCheckForUpdates,
+                            isCheckingForUpdates = isCheckingForUpdates
+                        )
                     }
                 }
             }
@@ -347,7 +356,12 @@ private fun FirebaseConfigErrorScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) {
+private fun AuthenticatedAppScaffold(
+    currentUserId: String,
+    databaseId: String,
+    onCheckForUpdates: () -> Unit,
+    isCheckingForUpdates: Boolean
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember { CredentialManager.create(context) }
@@ -872,6 +886,8 @@ private fun AuthenticatedAppScaffold(currentUserId: String, databaseId: String) 
                         composable(Routes.ABOUT) {
                             AboutScreen(
                                 language = settings.language,
+                                isCheckingForUpdates = isCheckingForUpdates,
+                                onCheckForUpdates = onCheckForUpdates,
                                 onBack = { navController.popBackStack() }
                             )
                         }

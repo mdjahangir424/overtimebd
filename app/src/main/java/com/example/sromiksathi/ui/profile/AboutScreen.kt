@@ -14,6 +14,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +35,8 @@ import com.example.sromiksathi.core.localization.AppLanguage
 @Composable
 fun AboutScreen(
     language: AppLanguage,
+    isCheckingForUpdates: Boolean,
+    onCheckForUpdates: () -> Unit,
     onBack: () -> Unit
 ) {
     val isBn = language == AppLanguage.BN
@@ -138,6 +142,59 @@ fun AboutScreen(
                         Text(
                             text = BuildConfig.VERSION_CODE.toString(),
                             fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = if (isBn) "সফটওয়্যার আপডেট" else "Software update",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = if (isBn) {
+                            "নতুন সংস্করণ আছে কি না এখনই যাচাই করুন।"
+                        } else {
+                            "Check whether a newer version is available."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onCheckForUpdates,
+                        enabled = !isCheckingForUpdates,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isCheckingForUpdates) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(modifier = Modifier.size(8.dp))
+                        }
+                        Text(
+                            text = when {
+                                isCheckingForUpdates && isBn -> "চেক করা হচ্ছে..."
+                                isCheckingForUpdates -> "Checking..."
+                                isBn -> "আপডেট চেক করুন"
+                                else -> "Check for updates"
+                            }
                         )
                     }
                 }
