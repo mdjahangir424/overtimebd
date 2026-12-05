@@ -198,7 +198,7 @@ class MainActivity : FragmentActivity() {
                         if (cursor == null) {
                             throw IllegalStateException("ডাউনলোডের অবস্থা যাচাই করা যায়নি।")
                         }
-                        val status: Int
+                        var status = -1
                         var progress = 0
                         var reason = 0
                         cursor.use {
