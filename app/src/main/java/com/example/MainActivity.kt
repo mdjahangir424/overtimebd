@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.FileProvider
@@ -97,7 +98,7 @@ class MainActivity : FragmentActivity() {
                             if (update.mandatory) {
                                 Text("অ্যাপটি ব্যবহার চালিয়ে যেতে আপডেট ইনস্টল করুন।")
                             }
-                            Spacer(modifier = androidx.compose.ui.Modifier.height(androidx.compose.ui.unit.dp(12)))
+                            Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
                             when {
                                 isDownloadingUpdate -> {
                                     LinearProgressIndicator(
