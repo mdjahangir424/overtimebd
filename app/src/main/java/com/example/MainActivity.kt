@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -99,34 +100,70 @@ class MainActivity : FragmentActivity() {
             )
             availableUpdate?.let { update ->
                 AlertDialog(
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth(0.92f),
                     onDismissRequest = {
                         if (!update.mandatory && !isDownloadingUpdate) availableUpdate = null
                     },
-                    title = { Text("নতুন আপডেট পাওয়া গেছে") },
+                    title = {
+                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                            Text("নতুন আপডেট পাওয়া গেছে")
+                            Text(
+                                "${update.title}  (v${update.version})",
+                                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                                color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    },
                     text = {
-                        Column {
-                            Text("${update.title}  (v${update.version})")
+                        Column(
+                            modifier = androidx.compose.ui.Modifier.heightIn(max = 360.dp),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                "এই সংস্করণে যা যা পরিবর্তন হয়েছে",
+                                style = androidx.compose.material3.MaterialTheme.typography.labelLarge
+                            )
                             Column(
                                 modifier = androidx.compose.ui.Modifier
-                                    .heightIn(max = 220.dp)
+                                    .fillMaxWidth()
+                                    .heightIn(max = 190.dp)
                                     .verticalScroll(rememberScrollState())
                             ) {
-                                Text(update.notes)
+                                Text(
+                                    update.notes,
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+                                )
                             }
                             if (update.mandatory) {
-                                Text("অ্যাপটি ব্যবহার চালিয়ে যেতে আপডেট ইনস্টল করুন।")
+                                Text(
+                                    "অ্যাপটি ব্যবহার চালিয়ে যেতে আপডেট ইনস্টল করুন।",
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                                )
                             }
-                            Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
-                            when {
-                                isDownloadingUpdate -> {
+                            if (isDownloadingUpdate) {
+                                Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                                    Row(
+                                        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                                    ) {
+                                        Text("আপডেট ডাউনলোড হচ্ছে")
+                                        Text("$downloadProgress%")
+                                    }
                                     LinearProgressIndicator(
                                         progress = { downloadProgress / 100f },
                                         modifier = androidx.compose.ui.Modifier.fillMaxWidth()
                                     )
-                                    Text("ডাউনলোড হচ্ছে… $downloadProgress%")
                                 }
-                                downloadError != null -> Text(downloadError ?: "")
-                                downloadedApk != null -> Text("ডাউনলোড সম্পন্ন। এখন ইনস্টল করুন।")
+                            } else if (downloadError != null) {
+                                Text(
+                                    downloadError ?: "",
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                                )
+                            } else if (downloadedApk != null) {
+                                Text(
+                                    "ডাউনলোড সম্পন্ন। এখন ইনস্টল করুন।",
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                                )
                             }
                         }
                     },
