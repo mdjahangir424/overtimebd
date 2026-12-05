@@ -1,14 +1,11 @@
 package com.example
 
 import android.Manifest
-import android.app.DownloadManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -32,20 +29,28 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.example.sromiksathi.OvertimeBDAppRoot
 import com.example.sromiksathi.core.datastore.SettingsRepository
 import com.example.sromiksathi.core.firebase.FirebaseBootstrap
+import com.example.sromiksathi.core.update.ApkDownloadWorker
 import com.example.sromiksathi.core.update.AppUpdate
 import com.example.sromiksathi.core.update.UpdateChecker
 import com.example.sromiksathi.notifications.ReminderPlanner
 import com.example.sromiksathi.notifications.ReminderScheduler
 import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : FragmentActivity() {
