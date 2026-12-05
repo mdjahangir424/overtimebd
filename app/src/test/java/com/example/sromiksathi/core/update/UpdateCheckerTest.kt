@@ -53,7 +53,7 @@ class UpdateCheckerTest {
     fun `ignores metadata for a different application package`() {
         assertNull(
             UpdateChecker.parseUpdate(
-                metadata("1.1.3", package = "com.example.other"),
+                metadata("1.1.3", packageName = "com.example.other"),
                 "1.1.2",
                 packageName
             )
@@ -86,7 +86,7 @@ class UpdateCheckerTest {
 
     private fun metadata(
         version: String,
-        packageName: String = this.packageName,
+        packageName: String = "com.jannasoft.overtimebd",
         apkUrl: String = "https://example.com/app.apk",
         mandatory: Boolean = false
     ): String = """
