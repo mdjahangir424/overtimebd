@@ -84,30 +84,36 @@ jobs:
             }
 
             const serviceAccount = JSON.parse(rawServiceAccount);
-            const app = initializeApp({
-              credential: cert(serviceAccount)
-            });
+            const app = initializeApp({ credential: cert(serviceAccount) });
 
-            const title = process.env.RELEASE_NAME || `Overtime BD ${process.env.RELEASE_TAG}`;
-            const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
-              .replace(/\\[MANDATORY\\]/ig, '').trim().slice(0, 180);
+            try {
+              const releaseTag = process.env.RELEASE_TAG;
+              if (!releaseTag) throw new Error('RELEASE_TAG is empty.');
 
-            const messageId = await getMessaging(app).send({
-              topic: 'overtimebd_updates',
-              notification: {
-                title: 'Overtime BD: নতুন আপডেট',
-                body: `${title} — ${body}`
-              },
-              data: {
-                type: 'app_update',
-                version: process.env.RELEASE_TAG.replace(/^v/i, ''),
-                release_tag: process.env.RELEASE_TAG
-              },
-              android: { priority: 'high' }
-            });
+              const title = process.env.RELEASE_NAME || `Overtime BD ${releaseTag}`;
+              const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
+                .replace(/\[MANDATORY\]/ig, '')
+                .trim()
+                .slice(0, 180);
 
-            console.log('FCM message sent:', messageId);
-            await app.delete();
+              const messageId = await getMessaging(app).send({
+                topic: 'overtimebd_updates',
+                notification: {
+                  title: 'Overtime BD: নতুন আপডেট',
+                  body: `${title} — ${body}`
+                },
+                data: {
+                  type: 'app_update',
+                  version: releaseTag.replace(/^v/i, ''),
+                  release_tag: releaseTag
+                },
+                android: { priority: 'high' }
+              });
+
+              console.log('FCM message sent:', messageId);
+            } finally {
+              await app.delete();
+            }
           }
 
           main().catch(error => {
