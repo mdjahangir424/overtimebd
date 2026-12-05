@@ -31,8 +31,8 @@ jobs:
           if (!apk) throw new Error('Published release does not contain an APK asset.');
           const version = release.tagName.replace(/^v/i, '');
           const notes = (release.body || 'নতুন সংস্করণে উন্নয়ন ও বাগ সংশোধন করা হয়েছে।').trim();
-          const mandatory = /\\[MANDATORY\\]/i.test(notes);
-          const cleanNotes = notes.replace(/\\[MANDATORY\\]/ig, '').trim();
+          const mandatory = /\[MANDATORY\]/i.test(notes);
+          const cleanNotes = notes.replace(/\[MANDATORY\]/ig, '').trim();
           fs.mkdirSync('docs', { recursive: true });
           fs.writeFileSync('docs/update.json', JSON.stringify({
             app: 'Overtime BD',
@@ -44,7 +44,7 @@ jobs:
             release_url: release.url,
             apk_url: apk.url,
             published_at: new Date().toISOString()
-          }, null, 2) + '\\n');
+          }, null, 2) + '\n');
           console.log(`Prepared update metadata for ${version}`);
           NODE
 
