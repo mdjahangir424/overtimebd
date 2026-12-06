@@ -143,3 +143,39 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
   .live-datetime-time { font-size:1.08rem; }
   .live-datetime-zone { font-size:.68rem; padding-left:8px; }
 }
+
+
+/* FAQ answer animation is enabled only when the JavaScript enhancement loads.
+   Without JavaScript, native <details> content remains fully accessible. */
+.js-faq .faq-answer {
+  height:0;
+  overflow:hidden;
+  transition:height 340ms cubic-bezier(.22,.61,.36,1);
+  will-change:height;
+}
+.js-faq .faq details[open] .faq-answer { height:auto; }
+.faq summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after {
+  content:"+";
+  flex:none;
+  width:26px;
+  height:26px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:var(--tint);
+  color:var(--primary);
+  font-size:1.15rem;
+  line-height:1;
+  transition:transform .25s ease, background-color .25s ease;
+}
+.faq details[open] summary::after {
+  content:"−";
+  transform:rotate(180deg);
+  background:var(--primary);
+  color:#fff;
+}
+@media (prefers-reduced-motion:reduce) {
+  .js-faq .faq-answer, .faq summary::after { transition:none; }
+}
