@@ -11,6 +11,23 @@
 
 The update APK must use the same Android application ID and signing certificate as the installed app. Android will reject an APK signed with a different key. The app-specific download directory is private to Overtime BD; no broad storage permission is requested.
 
+
+## Website download links
+
+The landing page at `docs/index.html` loads `docs/latest-release.js`. This script
+fetches the same-origin `/update.json` with browser caching disabled and updates:
+
+- All website APK download buttons from `apk_url`.
+- The latest release / release-notes link from `release_url`.
+- Visible version labels from `version`.
+
+The HTML contains a static fallback link to the latest known APK, so the page remains
+usable if JavaScript or the metadata request is unavailable. The script validates
+the version format and requires release URLs from this repository before applying them.
+When the `publish-update.yml` workflow publishes a new `update.json`, GitHub Pages
+serves the new metadata and the website buttons follow it automatically. No separate
+website edit is needed for future releases.
+
 ## Required GitHub Actions secret for push notifications
 
 Create a Firebase service account with permission to send Firebase Cloud Messaging messages, download its JSON key, and add the complete JSON content as this repository Actions secret:
