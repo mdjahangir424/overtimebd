@@ -13,7 +13,7 @@
 
   function applyLatestRelease(data) {
     if (!data || typeof data.version !== 'string' ||
-        !/^\\d+\\.\\d+\\.\\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(data.version)) {
+        !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(data.version)) {
       throw new Error('Invalid release metadata');
     }
 
