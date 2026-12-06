@@ -13,15 +13,15 @@
 
 **Overtime BD** বাংলাদেশের গার্মেন্টস ও অন্যান্য শ্রমজীবী মানুষের দৈনন্দিন হাজিরা, ওভারটাইম, বেতন, দোকানের বাকি, ধার-দেনা এবং ব্যক্তিগত আয়-ব্যয়ের হিসাব সংরক্ষণ ও পর্যালোচনার জন্য তৈরি একটি Android অ্যাপ।
 
-- **বর্তমান ভার্সন:** 1.1.4
-- **Version code:** 6
+- **বর্তমান ভার্সন:** 1.1.7
+- **Version code:** 9
 - **Android application ID:** `com.jannasoft.overtimebd`
 - **Firebase project:** `overtime-bd`
 - **অবস্থা:** Active development
 
 ## Download
 
-[**Download Overtime BD v1.1.4 APK**](https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.4/app-release.apk) · [সব Release দেখুন](https://github.com/mdjahangir424/overtimebd/releases)
+[**Download Overtime BD v1.1.7 APK**](https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.7/app-release.apk) · [সব Release দেখুন](https://github.com/mdjahangir424/overtimebd/releases)
 
 APK ডাউনলোড করে Android ফোনে ইনস্টল করুন। ফোনে Play Protect বা “Install unknown apps” সংক্রান্ত সতর্কতা দেখালে ইনস্টল করার আগে ফাইলের উৎস যাচাই করুন।
 
@@ -31,7 +31,7 @@ APK ডাউনলোড করে Android ফোনে ইনস্টল ক�
 - ওভারটাইমের সময় এবং আয়ের হিসাব
 - বেতন হিসাব ও Salary Calculator
 - ব্যক্তিগত আয়-ব্যয়ের রেকর্ড
-- দোকানের বাকি এবং ধার-দেনার হিসাব
+- দোকানের বাকি হিসাব: দোকান Edit/Delete, লেনদেন Delete এবং ব্যালেন্স পুনর্গণনা\n- ধার-দেনার হিসাব
 - রিপোর্ট, Backup ও Restore সুবিধা
 - দৈনিক ওভারটাইম, বেতন এবং বকেয়া/ধারের Reminder ও Android notification
 - Automatic Update Checker: অ্যাপ চালুর সময় নতুন সংস্করণ যাচাই
