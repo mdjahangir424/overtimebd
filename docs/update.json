@@ -1,11 +1,11 @@
 {
   "app": "Overtime BD",
   "package_name": "com.jannasoft.overtimebd",
-  "version": "1.1.5",
-  "title": "Overtime BD v1.1.5",
-  "notes": "## What's Changed\r\n* Fix v1.1.4 startup crash and prepare v1.1.5 by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/28\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.4...v1.1.5",
+  "version": "1.1.6",
+  "title": "Overtime BD v1.1.6",
+  "notes": "## What's Changed\r\n* Prepare Overtime BD v1.1.6 update checker test build by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/29\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.5...v1.1.6",
   "mandatory": false,
-  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.5",
-  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.5/app-release.apk",
-  "published_at": "2026-12-06T01:17:25.044Z"
+  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.6",
+  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.6/app-release.apk",
+  "published_at": "2026-12-06T01:37:47.201Z"
 }
