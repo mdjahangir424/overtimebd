@@ -408,6 +408,30 @@ class MainViewModel(
         }
     }
 
+    fun updateShop(shop: ShopAccount, name: String, keeper: String, phone: String, address: String) {
+        viewModelScope.launch {
+            ledgerRepo.updateShop(shop, name, keeper, phone, address)
+                .onSuccess { _snackbarMessage.value = "দোকানের তথ্য আপডেট হয়েছে।" }
+                .onFailure { _snackbarMessage.value = it.localizedMessage ?: "আপডেট ব্যর্থ হয়েছে।" }
+        }
+    }
+
+    fun deleteShop(shopId: String) {
+        viewModelScope.launch {
+            ledgerRepo.deleteShop(shopId)
+                .onSuccess { _snackbarMessage.value = "দোকান ও সব লেনদেন মুছে ফেলা হয়েছে।" }
+                .onFailure { _snackbarMessage.value = it.localizedMessage ?: "ডিলিট ব্যর্থ হয়েছে।" }
+        }
+    }
+
+    fun deleteShopTransaction(transaction: ShopTransaction) {
+        viewModelScope.launch {
+            ledgerRepo.deleteShopTransaction(transaction)
+                .onSuccess { _snackbarMessage.value = "লেনদেন মুছে বাকি পুনরায় হিসাব করা হয়েছে।" }
+                .onFailure { _snackbarMessage.value = it.localizedMessage ?: "ডিলিট ব্যর্থ হয়েছে।" }
+        }
+    }
+
     fun recordShopPurchase(
         shop: ShopAccount,
         date: String,
