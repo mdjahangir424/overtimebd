@@ -119,6 +119,11 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
 .live-datetime-date { font-size:.92rem; font-weight:600; }
 .live-datetime-time { font-size:1.22rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
 .live-datetime-zone { align-self:center; padding-left:11px; border-left:1px solid rgba(255,255,255,.35); font-size:.76rem; opacity:.88; }
+.live-zone-word { display:inline; }
+.live-indicator { position:relative; display:inline-block; flex:0 0 7px; width:7px; height:7px; margin:0 5px; border-radius:50%; background:#4ade80; box-shadow:0 0 7px rgba(74,222,128,.75); vertical-align:middle; }
+.live-indicator::after { content:""; position:absolute; inset:-4px; border:1px solid rgba(74,222,128,.75); border-radius:50%; animation:live-indicator-pulse 1.8s ease-out infinite; }
+@keyframes live-indicator-pulse { 0% { transform:scale(.55); opacity:.95; } 100% { transform:scale(1.8); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .live-indicator::after { animation:none; } }
 #lang-en:checked ~ * .live-datetime-zone [data-l="bn"] { display:none; }
 #lang-bn:checked ~ * .live-datetime-zone [data-l="en"] { display:none; }
 @media (max-width:560px) {
