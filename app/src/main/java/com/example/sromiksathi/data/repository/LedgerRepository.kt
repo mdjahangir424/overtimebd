@@ -195,23 +195,28 @@ class LedgerRepository(
         val shopRef = root.collection("shops").document(transaction.shopId)
         val txRef = root.collection("shop_transactions").document(transaction.id)
         return try {
+            // Firestore Android Transaction.get() accepts DocumentReference, not Query.
+            // Read the shop's ledger entries first, then atomically delete the selected
+            // entry and update the shop balance after verifying both documents.
+            val ledgerSnapshot = root.collection("shop_transactions")
+                .whereEqualTo("shopId", transaction.shopId)
+                .get()
+                .await()
+            val remainingDelta = ledgerSnapshot.documents
+                .filter { it.id != transaction.id }
+                .sumOf { it.getDouble("remainingDelta") ?: 0.0 }
+
             db.runTransaction { tr ->
                 val shopSnapshot = tr.get(shopRef)
                 val txSnapshot = tr.get(txRef)
                 if (!txSnapshot.exists()) return@runTransaction
-                val allTransactions = tr.get(
-                    root.collection("shop_transactions").whereEqualTo("shopId", transaction.shopId)
-                )
                 val openingBalance = shopSnapshot.getDouble("openingBalance") ?: 0.0
-                val recalculatedBalance = openingBalance + allTransactions.documents
-                    .filter { it.id != transaction.id }
-                    .sumOf { it.getDouble("remainingDelta") ?: 0.0 }
                 tr.delete(txRef)
                 if (shopSnapshot.exists()) {
                     tr.update(
                         shopRef,
                         mapOf(
-                            "currentBalance" to clampMoney(recalculatedBalance),
+                            "currentBalance" to clampMoney(openingBalance + remainingDelta),
                             "updatedAt" to FieldValue.serverTimestamp()
                         )
                     )
@@ -222,123 +227,6 @@ class LedgerRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.DELETE, txRef.path)
-            Result.failure(e)
-        }
-    }
-
-    suspend fun recordShopPurchase(
-        shop: ShopAccount,
-        date: String,
-        productName: String,
-        quantity: Double,
-        unitPrice: Double,
-        totalAmount: Double,
-        paidAmount: Double,
-        notes: String
-    ): Result<Unit> {
-        val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
-        if (!Formatters.isValidDdMmYyyy(date)) {
-            return Result.failure(IllegalArgumentException("সঠিক তারিখ (DD-MM-YYYY) লিখুন।"))
-        }
-        if (productName.isBlank() || !totalAmount.isFinite() || totalAmount <= 0.0) {
-            return Result.failure(IllegalArgumentException("পণ্যের নাম ও সঠিক মূল্য লিখুন।"))
-        }
-        val shopRef = db.collection("users").document(uid).collection("shops").document(shop.id)
-        val txRef = db.collection("users").document(uid).collection("shop_transactions").document()
-        val cleanTotal = clampMoney(totalAmount, minValue = 0.01)
-        val cleanPaid = clampMoney(paidAmount).coerceAtMost(cleanTotal)
-        val delta = FinancialCalculators.calculateShopPurchaseDelta(cleanTotal, cleanPaid)
-        return try {
-            db.runTransaction { tx ->
-                val snap = tx.get(shopRef)
-                val curBal = snap.getDouble("currentBalance") ?: shop.currentBalance
-                val nextBal = FinancialCalculators.calculateNextShopBalance(curBal, delta)
-                tx.update(shopRef, mapOf("currentBalance" to nextBal, "updatedAt" to FieldValue.serverTimestamp()))
-                tx.set(
-                    txRef,
-                    mapOf(
-                        "userId" to uid,
-                        "shopId" to shop.id,
-                        "shopName" to shop.shopName.take(100),
-                        "txType" to ShopTxType.PURCHASE.name,
-                        "date" to date,
-                        "monthKey" to Formatters.dateToMonthKey(date),
-                        "productName" to productName.trim().take(150),
-                        "quantity" to clampMoney(quantity),
-                        "unitPrice" to clampMoney(unitPrice),
-                        "totalAmount" to cleanTotal,
-                        "paidAmount" to cleanPaid,
-                        "remainingDelta" to delta,
-                        "notes" to notes.trim().take(500),
-                        "auditTrail" to "Created purchase: total=$cleanTotal, paid=$cleanPaid",
-                        "createdAt" to FieldValue.serverTimestamp(),
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
-                )
-            }.await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.WRITE, txRef.path)
-            Result.failure(e)
-        }
-    }
-
-    suspend fun recordShopPayment(
-        shop: ShopAccount,
-        date: String,
-        paymentAmount: Double,
-        notes: String
-    ): Result<Unit> {
-        val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
-        if (!Formatters.isValidDdMmYyyy(date)) {
-            return Result.failure(IllegalArgumentException("সঠিক তারিখ (DD-MM-YYYY) লিখুন।"))
-        }
-        if (!paymentAmount.isFinite() || paymentAmount <= 0.0) {
-            return Result.failure(IllegalArgumentException("সঠিক পরিশোধের পরিমাণ লিখুন।"))
-        }
-        val shopRef = db.collection("users").document(uid).collection("shops").document(shop.id)
-        val txRef = db.collection("users").document(uid).collection("shop_transactions").document()
-        return try {
-            db.runTransaction { tx ->
-                val snap = tx.get(shopRef)
-                val curBal = snap.getDouble("currentBalance") ?: shop.currentBalance
-                val (effectivePay, delta, nextBal) = FinancialCalculators.calculateCappedShopPayment(
-                    currentBalance = curBal,
-                    requestedPayment = paymentAmount
-                )
-                if (effectivePay <= 0.0) {
-                    throw IllegalStateException("এই দোকানে কোনো বাকি নেই।")
-                }
-                tx.update(shopRef, mapOf("currentBalance" to nextBal, "updatedAt" to FieldValue.serverTimestamp()))
-                tx.set(
-                    txRef,
-                    mapOf(
-                        "userId" to uid,
-                        "shopId" to shop.id,
-                        "shopName" to shop.shopName.take(100),
-                        "txType" to ShopTxType.PAYMENT.name,
-                        "date" to date,
-                        "monthKey" to Formatters.dateToMonthKey(date),
-                        "productName" to "বাকি পরিশোধ / Payment",
-                        "quantity" to 1.0,
-                        "unitPrice" to effectivePay,
-                        "totalAmount" to 0.0,
-                        "paidAmount" to effectivePay,
-                        "remainingDelta" to delta,
-                        "notes" to notes.trim().take(500),
-                        "auditTrail" to "Payment recorded: $effectivePay",
-                        "createdAt" to FieldValue.serverTimestamp(),
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
-                )
-            }.await()
-            Result.success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.WRITE, txRef.path)
             Result.failure(e)
         }
     }
