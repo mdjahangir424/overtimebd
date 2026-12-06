@@ -258,6 +258,9 @@ body:has(#menu-toggle:checked) { overflow:hidden; }
 .footer-download {
   display:inline-flex;
   align-items:center;
+  justify-content:center;
+  text-align:center;
+  text-decoration:none !important;
   gap:9px;
   padding:10px 17px;
   border:1px solid rgba(255,255,255,.24);
@@ -272,6 +275,10 @@ body:has(#menu-toggle:checked) { overflow:hidden; }
 }
 .footer-download svg { width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round; }
 .footer-download:hover { transform:translateY(-3px);box-shadow:0 12px 24px rgba(5,20,60,.25);background:#EEF4FF; }
+/* Prevent the shared footer-link hover underline from appearing on the download button (desktop and touch). */
+.landing-footer .footer-download:hover,
+.landing-footer .footer-download:focus,
+.landing-footer .footer-download:active { text-decoration:none !important; }
 .footer-column { display:flex;flex-direction:column;align-items:flex-start;gap:10px; }
 .footer-column h2 {
   margin:4px 0 9px;
