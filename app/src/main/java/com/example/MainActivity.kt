@@ -33,7 +33,6 @@ import androidx.lifecycle.lifecycleScope
 import com.example.sromiksathi.OvertimeBDAppRoot
 import com.example.sromiksathi.core.datastore.SettingsRepository
 import com.example.sromiksathi.core.firebase.FirebaseBootstrap
-import com.example.sromiksathi.core.update.ApkDownloadWorker
 import com.example.sromiksathi.core.update.AppUpdate
 import com.example.sromiksathi.core.update.UpdateChecker
 import com.example.sromiksathi.notifications.ReminderPlanner
