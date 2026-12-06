@@ -21,9 +21,6 @@
     var maxScroll = doc.scrollHeight - window.innerHeight;
     var percent = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
     progressBar.style.width = Math.min(100, Math.max(0, percent)) + '%';
-    if (backToTop) {
-      backToTop.classList.toggle('is-visible', window.scrollY > 480);
-    }
     ticking = false;
   }
   window.addEventListener('scroll', function () {
@@ -33,18 +30,6 @@
     }
   }, { passive: true });
   window.addEventListener('resize', updateScrollUI, { passive: true });
-
-  // Back-to-top control.
-  var backToTop = document.createElement('button');
-  backToTop.type = 'button';
-  backToTop.className = 'back-to-top';
-  backToTop.setAttribute('aria-label', 'Back to top / উপরে যান');
-  backToTop.innerHTML = '<span aria-hidden="true">↑</span><span class="back-to-top-label"><span data-l="bn">উপরে</span><span data-l="en">Top</span></span>';
-  document.body.appendChild(backToTop);
-  backToTop.addEventListener('click', function () {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  });
-  updateScrollUI();
 
   // Reveal content as it enters the viewport. Without IntersectionObserver,
   // content remains visible rather than being hidden.
