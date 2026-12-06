@@ -68,11 +68,17 @@ fun ShopCreditScreen(
     onBack: () -> Unit,
     onCreateShop: (name: String, keeper: String, phone: String, address: String, opening: Double) -> Unit,
     onRecordPurchase: (shop: ShopAccount, date: String, product: String, qty: Double, unitPrice: Double, total: Double, paid: Double, notes: String) -> Unit,
-    onRecordPayment: (shop: ShopAccount, date: String, paid: Double, notes: String) -> Unit
+    onRecordPayment: (shop: ShopAccount, date: String, paid: Double, notes: String) -> Unit,
+    onUpdateShop: (shop: ShopAccount, name: String, keeper: String, phone: String, address: String) -> Unit,
+    onDeleteShop: (shopId: String) -> Unit,
+    onDeleteTransaction: (transaction: ShopTransaction) -> Unit
 ) {
     var showAddShopDialog by remember { mutableStateOf(false) }
     var purchaseTargetShop by remember { mutableStateOf<ShopAccount?>(null) }
     var paymentTargetShop by remember { mutableStateOf<ShopAccount?>(null) }
+    var editTargetShop by remember { mutableStateOf<ShopAccount?>(null) }
+    var deleteTargetShop by remember { mutableStateOf<ShopAccount?>(null) }
+    var deleteTargetTransaction by remember { mutableStateOf<ShopTransaction?>(null) }
 
     val totalBalance = shops.sumOf { it.currentBalance.coerceAtLeast(0.0) }
 
@@ -164,6 +170,17 @@ fun ShopCreditScreen(
                                     )
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = { editTargetShop = shop }) {
+                                        Text(if (language == AppLanguage.BN) "এডিট" else "Edit")
+                                    }
+                                    TextButton(onClick = { deleteTargetShop = shop }) {
+                                        Text(
+                                            if (language == AppLanguage.BN) "দোকান ডিলিট" else "Delete shop",
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     Button(
                                         onClick = { purchaseTargetShop = shop },
                                         shape = RoundedCornerShape(12.dp),
@@ -223,12 +240,20 @@ fun ShopCreditScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Text(
-                                    text = (if (tx.remainingDelta >= 0) "+" else "") + Formatters.formatTaka(tx.remainingDelta, language),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (tx.remainingDelta > 0) ExpenseCoral else IncomeEmerald
-                                )
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        text = (if (tx.remainingDelta >= 0) "+" else "") + Formatters.formatTaka(tx.remainingDelta, language),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (tx.remainingDelta > 0) ExpenseCoral else IncomeEmerald
+                                    )
+                                    TextButton(onClick = { deleteTargetTransaction = tx }) {
+                                        Text(
+                                            if (language == AppLanguage.BN) "ডিলিট" else "Delete",
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -273,6 +298,82 @@ fun ShopCreditScreen(
                 }) { Text(strings.save) }
             },
             dismissButton = { TextButton(onClick = { showAddShopDialog = false }) { Text(strings.cancel) } }
+        )
+    }
+
+    editTargetShop?.let { shop ->
+        var name by remember(shop.id) { mutableStateOf(shop.shopName) }
+        var keeper by remember(shop.id) { mutableStateOf(shop.shopkeeperName) }
+        var phone by remember(shop.id) { mutableStateOf(shop.phoneNumber) }
+        var address by remember(shop.id) { mutableStateOf(shop.address) }
+        var validationError by remember(shop.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { editTargetShop = null },
+            title = { Text(if (language == AppLanguage.BN) "দোকানের তথ্য এডিট" else "Edit shop details") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (validationError.isNotBlank()) {
+                        Text(validationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                    OutlinedTextField(value = name, onValueChange = { name = it; validationError = "" }, label = { Text(if (language == AppLanguage.BN) "দোকানের নাম*" else "Shop name*") }, singleLine = true)
+                    OutlinedTextField(value = keeper, onValueChange = { keeper = it }, label = { Text(if (language == AppLanguage.BN) "দোকানদারের নাম" else "Shopkeeper name") }, singleLine = true)
+                    OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text(if (language == AppLanguage.BN) "ফোন নম্বর" else "Phone number") }, singleLine = true)
+                    OutlinedTextField(value = address, onValueChange = { address = it }, label = { Text(if (language == AppLanguage.BN) "ঠিকানা" else "Address") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (name.isBlank()) {
+                        validationError = if (language == AppLanguage.BN) "দোকানের নাম লিখুন।" else "Shop name is required."
+                    } else {
+                        onUpdateShop(shop, name.trim(), keeper.trim(), phone.trim(), address.trim())
+                        editTargetShop = null
+                    }
+                }) { Text(strings.save) }
+            },
+            dismissButton = { TextButton(onClick = { editTargetShop = null }) { Text(strings.cancel) } }
+        )
+    }
+
+    deleteTargetShop?.let { shop ->
+        AlertDialog(
+            onDismissRequest = { deleteTargetShop = null },
+            title = { Text(if (language == AppLanguage.BN) "দোকান ও সব হিসাব ডিলিট করবেন?" else "Delete shop and all records?") },
+            text = {
+                Text(
+                    if (language == AppLanguage.BN)
+                        "“${shop.shopName}” দোকান এবং এর সব বাকি ক্রয়, পরিশোধ ও লেনদেনের ইতিহাস স্থায়ীভাবে মুছে যাবে। এই কাজ ফিরিয়ে আনা যাবে না।"
+                    else
+                        "“${shop.shopName}” and all its purchases, payments, and transaction history will be permanently deleted. This cannot be undone."
+                )
+            },
+            confirmButton = {
+                Button(onClick = { onDeleteShop(shop.id); deleteTargetShop = null }) {
+                    Text(if (language == AppLanguage.BN) "হ্যাঁ, সব ডিলিট করুন" else "Delete everything")
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleteTargetShop = null }) { Text(strings.cancel) } }
+        )
+    }
+
+    deleteTargetTransaction?.let { tx ->
+        AlertDialog(
+            onDismissRequest = { deleteTargetTransaction = null },
+            title = { Text(if (language == AppLanguage.BN) "লেনদেন ডিলিট করবেন?" else "Delete transaction?") },
+            text = {
+                Text(
+                    if (language == AppLanguage.BN)
+                        "এই লেনদেনটি মুছে দিয়ে দোকানের বর্তমান বাকি আবার হিসাব করা হবে।"
+                    else
+                        "This transaction will be deleted and the shop's current balance will be recalculated."
+                )
+            },
+            confirmButton = {
+                Button(onClick = { onDeleteTransaction(tx); deleteTargetTransaction = null }) {
+                    Text(if (language == AppLanguage.BN) "ডিলিট" else "Delete")
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleteTargetTransaction = null }) { Text(strings.cancel) } }
         )
     }
 
