@@ -179,3 +179,55 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
 @media (prefers-reduced-motion:reduce) {
   .js-faq .faq-answer, .faq summary::after { transition:none; }
 }
+
+
+/* JavaScript-powered lift and zoom for the What You Get feature cards.
+   Uses individual transform properties so it does not conflict with scroll reveals. */
+#features .feature-hover-ready .feat {
+  position:relative;
+  transform:translateY(0) scale(1);
+  transition:
+    translate 260ms cubic-bezier(.2,.75,.25,1),
+    scale 260ms cubic-bezier(.2,.75,.25,1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+  transform-origin:center;
+}
+#features .feature-hover-ready .feat.is-feature-hovered {
+  translate:0 -9px;
+  scale:1.035;
+  box-shadow:0 18px 34px rgba(15,23,42,.16);
+  border-color:rgba(37,99,235,.38);
+  z-index:2;
+}
+#features .feature-hover-ready .feat .ico {
+  transition:transform 260ms cubic-bezier(.2,.75,.25,1), background-color 260ms ease;
+}
+#features .feature-hover-ready .feat.is-feature-hovered .ico {
+  transform:scale(1.08) rotate(-3deg);
+  background:var(--primary);
+  color:#fff;
+}
+@media (hover:none), (pointer:coarse) {
+  #features .feature-hover-ready .feat.is-feature-hovered {
+    translate:0 0;
+    scale:1;
+    box-shadow:var(--shadow);
+    border-color:var(--line);
+  }
+  #features .feature-hover-ready .feat.is-feature-hovered .ico {
+    transform:none;
+    background:var(--tint);
+    color:var(--primary);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #features .feature-hover-ready .feat,
+  #features .feature-hover-ready .feat .ico {
+    transition:none;
+  }
+  #features .feature-hover-ready .feat.is-feature-hovered {
+    translate:0 0;
+    scale:1;
+  }
+}
