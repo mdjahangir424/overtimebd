@@ -732,6 +732,7 @@ fun ProfileScreen(
 
             }
 
+            if (showSettingsSections) {
             // 6. Sign Out, Links, Version, Delete Account
             item {
                 Column(
@@ -829,6 +830,8 @@ fun ProfileScreen(
                         )
                     }
                 }
+            }
+
             }
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
