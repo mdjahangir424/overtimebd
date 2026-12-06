@@ -1,11 +1,11 @@
 {
   "app": "Overtime BD",
   "package_name": "com.jannasoft.overtimebd",
-  "version": "1.1.6",
-  "title": "Overtime BD v1.1.6",
-  "notes": "## What's Changed\r\n* Prepare Overtime BD v1.1.6 update checker test build by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/29\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.5...v1.1.6",
+  "version": "1.1.7",
+  "title": "Overtime BD v1.1.7",
+  "notes": "## What's Changed\r\n* Automatically sync website downloads with latest release by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/30\r\n* Hide account actions from worker profile by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/31\r\n* Add shop editing and deletion to Shop Credit by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/32\r\n* Prepare Overtime BD v1.1.7 release by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/33\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.6...v1.1.7",
   "mandatory": false,
-  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.6",
-  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.6/app-release.apk",
-  "published_at": "2026-12-06T01:37:47.201Z"
+  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.7",
+  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.7/app-release.apk",
+  "published_at": "2026-12-06T03:39:35.050Z"
 }
