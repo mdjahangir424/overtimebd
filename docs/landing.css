@@ -78,3 +78,46 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
 @media (max-width:900px) { .grid.f3 { grid-template-columns:repeat(2,1fr); } }
 @media (max-width:560px) { .grid.f3 { grid-template-columns:1fr; } }
 .appbar .btn { padding:7px 16px; font-size:.9rem; }
+
+
+/* Progressive JavaScript enhancements for the landing page.
+   Base content stays visible when JavaScript is unavailable. */
+.reading-progress {
+  position:fixed; inset:0 0 auto; height:3px; z-index:80;
+  background:transparent; pointer-events:none;
+}
+.reading-progress span {
+  display:block; width:0; height:100%; background:#60A5FA;
+  box-shadow:0 0 8px rgba(96,165,250,.55);
+}
+.js-reveal {
+  opacity:0; transform:translateY(22px);
+  transition:opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.js-reveal.is-visible { opacity:1; transform:translateY(0); }
+.back-to-top {
+  position:fixed; right:20px; bottom:22px; z-index:35;
+  display:flex; align-items:center; gap:7px; padding:10px 15px;
+  border:0; border-radius:999px; background:var(--primary); color:#fff;
+  font:inherit; font-size:.9rem; font-weight:700; cursor:pointer;
+  box-shadow:0 5px 18px rgba(15,23,42,.22);
+  opacity:0; visibility:hidden; transform:translateY(10px);
+  transition:opacity .2s, transform .2s, visibility .2s;
+}
+.back-to-top.is-visible {
+  opacity:1; visibility:visible; transform:translateY(0);
+}
+.back-to-top > span:first-child { font-size:1.2rem; line-height:1; }
+.back-to-top-label [data-l="en"] { display:none; }
+#lang-en:checked ~ * .back-to-top-label [data-l="en"] { display:inline; }
+#lang-en:checked ~ * .back-to-top-label [data-l="bn"] { display:none; }
+.appbar-links a[aria-current="location"] {
+  color:var(--primary); background:var(--tint);
+}
+@media (max-width:560px) {
+  .back-to-top { right:14px; bottom:16px; padding:10px 13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .js-reveal { opacity:1; transform:none; transition:none; }
+  .back-to-top { transition:none; }
+}
