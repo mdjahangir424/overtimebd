@@ -17,7 +17,7 @@
       throw new Error('Invalid release metadata');
     }
 
-    var apkUrl = isTrustedReleaseUrl(data.apk_url, REPO_RELEASES + 'releases/download/')
+    var apkUrl = isTrustedReleaseUrl(data.apk_url, REPO_RELEASES + 'download/')
       ? data.apk_url : null;
     var releaseUrl = isTrustedReleaseUrl(data.release_url, REPO_RELEASES + 'tag/')
       ? data.release_url : null;
