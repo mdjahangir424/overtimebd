@@ -122,6 +122,110 @@ class LedgerRepository(
         }
     }
 
+    suspend fun updateShop(
+        shop: ShopAccount,
+        name: String,
+        keeper: String,
+        phone: String,
+        address: String
+    ): Result<Unit> {
+        val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
+        if (name.isBlank()) return Result.failure(IllegalArgumentException("দোকানের নাম লিখুন।"))
+        val root = db.collection("users").document(uid)
+        val shopRef = root.collection("shops").document(shop.id)
+        return try {
+            val txSnapshot = root.collection("shop_transactions")
+                .whereEqualTo("shopId", shop.id)
+                .get()
+                .await()
+            val safeName = name.trim().take(100)
+            shopRef.update(
+                mapOf(
+                    "shopName" to safeName,
+                    "shopkeeperName" to keeper.trim().take(100),
+                    "phoneNumber" to phone.trim().take(25),
+                    "address" to address.trim().take(200),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            // Keep historical transaction labels consistent with the edited shop name.
+            txSnapshot.documents.chunked(400).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { doc ->
+                    batch.update(doc.reference, mapOf("shopName" to safeName, "updatedAt" to FieldValue.serverTimestamp()))
+                }
+                batch.commit().await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, shopRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteShop(shopId: String): Result<Unit> {
+        val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
+        val root = db.collection("users").document(uid)
+        val shopRef = root.collection("shops").document(shopId)
+        return try {
+            val txSnapshot = root.collection("shop_transactions")
+                .whereEqualTo("shopId", shopId)
+                .get()
+                .await()
+            txSnapshot.documents.chunked(400).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { batch.delete(it.reference) }
+                batch.commit().await()
+            }
+            shopRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, shopRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteShopTransaction(transaction: ShopTransaction): Result<Unit> {
+        val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
+        val root = db.collection("users").document(uid)
+        val shopRef = root.collection("shops").document(transaction.shopId)
+        val txRef = root.collection("shop_transactions").document(transaction.id)
+        return try {
+            db.runTransaction { tr ->
+                val shopSnapshot = tr.get(shopRef)
+                val txSnapshot = tr.get(txRef)
+                if (!txSnapshot.exists()) return@runTransaction
+                val allTransactions = tr.get(
+                    root.collection("shop_transactions").whereEqualTo("shopId", transaction.shopId)
+                )
+                val openingBalance = shopSnapshot.getDouble("openingBalance") ?: 0.0
+                val recalculatedBalance = openingBalance + allTransactions.documents
+                    .filter { it.id != transaction.id }
+                    .sumOf { it.getDouble("remainingDelta") ?: 0.0 }
+                tr.delete(txRef)
+                if (shopSnapshot.exists()) {
+                    tr.update(
+                        shopRef,
+                        mapOf(
+                            "currentBalance" to clampMoney(recalculatedBalance),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                }
+            }.await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, txRef.path)
+            Result.failure(e)
+        }
+    }
+
     suspend fun recordShopPurchase(
         shop: ShopAccount,
         date: String,
