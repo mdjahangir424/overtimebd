@@ -121,3 +121,25 @@ section.cta-band { padding:56px 0; background:linear-gradient(135deg,#4B8DFF,#25
   .js-reveal { opacity:1; transform:none; transition:none; }
   .back-to-top { transition:none; }
 }
+
+
+/* Live Bangladesh date and time on the hero section. */
+.live-datetime {
+  display:inline-flex; align-items:center; gap:12px; max-width:100%;
+  margin:0 0 22px; padding:11px 15px; border:1px solid rgba(255,255,255,.3);
+  border-radius:14px; background:rgba(255,255,255,.13);
+  box-shadow:0 5px 18px rgba(15,23,42,.10); backdrop-filter:blur(8px);
+}
+.live-datetime-icon { font-size:1.7rem; line-height:1; }
+.live-datetime-copy { display:flex; flex-direction:column; gap:2px; text-align:left; }
+.live-datetime-date { font-size:.92rem; font-weight:600; }
+.live-datetime-time { font-size:1.22rem; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.03em; }
+.live-datetime-zone { align-self:center; padding-left:11px; border-left:1px solid rgba(255,255,255,.35); font-size:.76rem; opacity:.88; }
+#lang-en:checked ~ * .live-datetime-zone [data-l="bn"] { display:none; }
+#lang-bn:checked ~ * .live-datetime-zone [data-l="en"] { display:none; }
+@media (max-width:560px) {
+  .live-datetime { margin:0 auto 20px; padding:10px 12px; gap:9px; }
+  .live-datetime-date { font-size:.82rem; }
+  .live-datetime-time { font-size:1.08rem; }
+  .live-datetime-zone { font-size:.68rem; padding-left:8px; }
+}
