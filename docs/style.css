@@ -155,3 +155,38 @@ body:has(#menu-toggle:checked) { overflow:hidden; }
 
 /* Tighter top spacing on phones (also inside the app WebView) */
 @media (max-width:760px) { .site-header { padding:12px 0 14px; } .site-header h1 { font-size:1.4rem; margin-bottom:2px; } main { padding-top:0; } .summary { margin-top:12px; } }
+
+
+/* ===== Consistent motion language for all secondary pages =====
+   Motion is progressive-enhancement only; static content remains visible by default. */
+.page-motion-ready .page-motion-item {
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity 520ms ease, transform 520ms cubic-bezier(.2,.7,.2,1);
+}
+.page-motion-ready .page-motion-item.is-page-visible { opacity:1; transform:translateY(0); }
+.appbar, .appbar-title img, .icon-btn, .appbar-links a, .lang-switch label,
+.contact-list a, .contact-list .ci, .page-nav a, .toc a, .chips li, .site-footer a {
+  transition:background-color 200ms ease, color 200ms ease, transform 220ms ease,
+    box-shadow 220ms ease, border-color 200ms ease;
+}
+.appbar-title:hover img { transform:rotate(-5deg) scale(1.06); }
+.contact-list a.page-hover-item:hover { transform:translateY(-4px); box-shadow:0 12px 24px rgba(15,23,42,.10); }
+.contact-list a.page-hover-item:hover .ci { transform:scale(1.07); background:var(--primary); color:#fff; }
+.page-nav a.page-hover-item:hover { transform:translateY(-2px); }
+.toc a.page-hover-item:hover { transform:translateX(3px); }
+.chips li.page-hover-item:hover { transform:translateY(-2px); }
+.site-footer a:hover { color:var(--primary-d); }
+@media (prefers-reduced-motion:reduce) {
+  .page-motion-ready .page-motion-item { opacity:1; transform:none; transition:none !important; }
+  .appbar, .appbar-title img, .icon-btn, .appbar-links a, .lang-switch label,
+  .contact-list a, .contact-list .ci, .page-nav a, .toc a, .chips li, .site-footer a {
+    transition:none !important; transform:none !important;
+  }
+}
+@media (hover:none), (pointer:coarse) {
+  .contact-list a.page-hover-item:hover, .page-nav a.page-hover-item:hover,
+  .toc a.page-hover-item:hover, .chips li.page-hover-item:hover {
+    transform:none; box-shadow:none;
+  }
+}
