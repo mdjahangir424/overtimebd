@@ -3,6 +3,8 @@ package com.example.sromiksathi.reports
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
@@ -45,6 +47,12 @@ object PdfReportGenerator {
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
     private const val MARGIN = 36f
+    private const val PRIMARY = "#2563EB"
+    private const val PRIMARY_DARK = "#1B3FA8"
+    private const val TINT = "#EEF4FF"
+    private const val LINE = "#E2E8F0"
+    private const val INK = "#111827"
+    private const val MUTED = "#5B6678"
 
     fun generateReportPdf(
         context: Context,
@@ -72,9 +80,19 @@ object PdfReportGenerator {
                 var page = pdf.startPage(pageInfo)
                 var canvas = page.canvas
 
-                val headerBgPaint = Paint().apply { color = Color.parseColor("#0A7B5C") }
+                val headerBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = LinearGradient(
+                        0f, 0f, PAGE_WIDTH.toFloat(), 96f,
+                        Color.parseColor("#4B8DFF"),
+                        Color.parseColor(PRIMARY_DARK),
+                        Shader.TileMode.CLAMP
+                    )
+                }
+                val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+                val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(TINT) }
+                val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(PRIMARY) }
                 val dividerPaint = Paint().apply {
-                    color = Color.parseColor("#CBD5E1")
+                    color = Color.parseColor(LINE)
                     strokeWidth = 1f
                 }
                 val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -83,35 +101,36 @@ object PdfReportGenerator {
                     typeface = Typeface.create(bengaliTypeface, Typeface.BOLD)
                 }
                 val subHeaderPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#E2F5EE")
+                    color = Color.parseColor("#EEF4FF")
                     textSize = 11f
                     typeface = bengaliTypeface
                 }
                 val sectionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#0B5AA2")
+                    color = Color.parseColor(PRIMARY)
                     textSize = 13f
                     typeface = Typeface.create(bengaliTypeface, Typeface.BOLD)
                 }
                 val bodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#1E293B")
+                    color = Color.parseColor(INK)
                     textSize = 11f
                     typeface = bengaliTypeface
                 }
                 val boldBodyPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#0F172A")
+                    color = Color.parseColor(INK)
                     textSize = 11.5f
                     typeface = Typeface.create(bengaliTypeface, Typeface.BOLD)
                 }
                 val mutedPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = Color.parseColor("#64748B")
+                    color = Color.parseColor(MUTED)
                     textSize = 9.5f
                     typeface = bengaliTypeface
                 }
 
                 val isBn = language == AppLanguage.BN
 
-                // Draw Top Banner
+                // Draw the same blue-gradient brand header used by the Overtime BD website.
                 canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 96f, headerBgPaint)
+                headerBgPaint.shader = null
                 val reportTitle = if (isBn) reportType.titleBn else reportType.titleEn
                 val appTitle = if (isBn) "Overtime BD — আর্থিক প্রতিবেদন" else "Overtime BD — Financial Report"
                 canvas.drawText(appTitle, MARGIN, 34f, titlePaint)
@@ -152,16 +171,33 @@ object PdfReportGenerator {
 
                 fun drawWrappedLine(text: String, paint: TextPaint = bodyPaint, extraSpacing: Float = 6f) {
                     val layout = StaticLayout.Builder
-                        .obtain(text, 0, text.length, paint, contentWidth)
+                        .obtain(text, 0, text.length, paint, contentWidth - 20)
                         .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                         .setLineSpacing(2f, 1.05f)
                         .build()
-                    ensureSpace(layout.height + extraSpacing)
+                    val isSection = paint === sectionPaint
+                    val isEmphasis = paint === boldBodyPaint
+                    val horizontalInset = if (isSection || isEmphasis) 0f else 0f
+                    val verticalPadding = if (isSection || isEmphasis) 9f else 0f
+                    val blockHeight = layout.height + verticalPadding * 2f
+                    ensureSpace(blockHeight + extraSpacing)
+                    if (isSection || isEmphasis) {
+                        val bg = if (isSection) tintPaint else cardPaint
+                        canvas.drawRoundRect(
+                            MARGIN, y, PAGE_WIDTH - MARGIN, y + blockHeight,
+                            9f, 9f, bg
+                        )
+                        if (isSection) {
+                            canvas.drawRoundRect(MARGIN, y, MARGIN + 4f, y + blockHeight, 3f, 3f, accentPaint)
+                        } else {
+                            canvas.drawRoundRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + blockHeight, 9f, 9f, dividerPaint)
+                        }
+                    }
                     canvas.save()
-                    canvas.translate(MARGIN, y)
+                    canvas.translate(MARGIN + 10f, y + verticalPadding)
                     layout.draw(canvas)
                     canvas.restore()
-                    y += layout.height + extraSpacing
+                    y += blockHeight + extraSpacing
                 }
 
                 fun drawDivider() {
