@@ -144,14 +144,10 @@ class WorkerRepository(
                         .sortedByDescending { it.monthKey }
                 }
                 .catch { error ->
-                    val fsErr = generateSequence(error) { it.cause }
-                        .filterIsInstance<FirebaseFirestoreException>()
-                        .firstOrNull()
-                    if (fsErr == null && error is CancellationException) throw error
-                    if (auth.currentUser?.uid == userId) {
-                        handleFirestoreError(fsErr ?: error, OperationType.LIST, path)
-                    }
-                    throw error
+                    // Date locks are an additive feature. If older Firebase rules have
+                    // not been deployed yet, do not fail the entire dashboard data flow.
+                    if (error is CancellationException) throw error
+                    emit(emptySet())
                 }
         )
     }
