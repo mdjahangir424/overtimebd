@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.hisab
 
+import com.example.sromiksathi.ui.components.DatePickerField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -267,7 +268,7 @@ fun LoansScreen(
                     OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("ফোন (ঐচ্ছিক)") }, singleLine = true)
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text("আসল টাকা (৳)*") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                     OutlinedTextField(value = interest, onValueChange = { interest = it }, label = { Text("সুদ/লাভ (ঐচ্ছিক, ডিফল্ট ০)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                    OutlinedTextField(value = loanDate, onValueChange = { loanDate = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = loanDate, onDateSelected = { loanDate = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = returnDate, onValueChange = { returnDate = it; validationError = "" }, label = { Text("সম্ভাব্য ফেরত তারিখ") }, singleLine = true)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }
