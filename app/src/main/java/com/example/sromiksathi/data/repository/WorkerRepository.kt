@@ -134,6 +134,7 @@ class WorkerRepository(
     }
 
     // --- SALARY HISTORY ---
+    // Keep salary history reads independent from the optional overtime date-lock collection.
     fun observeSalaryRecords(userId: String): Flow<List<SalaryRecord>> = flow {
         val path = "users/$userId/salary_records"
         emitAll(
