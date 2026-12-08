@@ -273,7 +273,7 @@ class WorkerRepository(
         val records = db.collection("users").document(uid).collection("overtime_records")
         val lockCollection = db.collection("users").document(uid).collection("overtime_date_locks")
         val docRef = if (record.id.isNotBlank()) records.document(record.id) else records.document()
-        val lockRef = lockCollection.document(Formatters.dateToDocId(record.date))
+        val lockRef = lockCollection.document(record.date)
         return try {
             db.runTransaction { tx ->
                 if (record.id.isBlank()) {
@@ -309,7 +309,7 @@ class WorkerRepository(
                         throw IllegalStateException("ওভারটাইম রেকর্ডটি পাওয়া যায়নি।")
                     }
                     val oldDate = currentSnapshot.getString("date") ?: record.date
-                    val oldLockRef = lockCollection.document(Formatters.dateToDocId(oldDate))
+                    val oldLockRef = lockCollection.document(oldDate)
                     val oldLockSnapshot = if (oldDate == record.date) null else tx.get(oldLockRef)
                     val destinationLockSnapshot = if (oldDate == record.date) {
                         oldLockSnapshot ?: tx.get(lockRef)
@@ -373,7 +373,7 @@ class WorkerRepository(
                 if (recordSnapshot.exists()) {
                     val date = recordSnapshot.getString("date")
                         ?: throw IllegalStateException("ওভারটাইম রেকর্ডের তারিখ পাওয়া যায়নি।")
-                    val lockRef = lockCollection.document(Formatters.dateToDocId(date))
+                    val lockRef = lockCollection.document(date)
                     val lockSnapshot = tx.get(lockRef)
                     if (!lockSnapshot.exists()) {
                         tx.set(lockRef, mapOf(
@@ -383,8 +383,6 @@ class WorkerRepository(
                             "createdAt" to FieldValue.serverTimestamp(),
                             "deleted" to true
                         ))
-                    } else {
-                        tx.update(lockRef, "deleted", true)
                     }
                     tx.delete(docRef)
                 }
