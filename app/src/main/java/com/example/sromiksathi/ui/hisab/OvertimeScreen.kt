@@ -251,7 +251,7 @@ fun OvertimeScreen(
                         if (entryDateExists) {
                             Text(
                                 text = if (language == AppLanguage.BN) {
-                                    "আজকের ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে। একই তারিখে আর যোগ করা যাবে না।"
+                                    "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে। একই তারিখে আর যোগ করা যাবে না।"
                                 } else {
                                     "An overtime entry already exists for this date. Only one entry is allowed per date."
                                 },
