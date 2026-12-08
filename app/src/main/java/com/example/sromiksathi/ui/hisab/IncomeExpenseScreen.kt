@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.hisab
 
+import com.example.sromiksathi.ui.components.DatePickerField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -301,7 +302,7 @@ fun IncomeExpenseScreen(
                     }
                     OutlinedTextField(value = title, onValueChange = { title = it; validationError = "" }, label = { Text("বিবরণ / শিরোনাম*") }, singleLine = true)
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text(strings.amountLabel) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                    OutlinedTextField(value = date, onValueChange = { date = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = date, onDateSelected = { date = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }
             },
