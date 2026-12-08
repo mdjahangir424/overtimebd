@@ -70,6 +70,7 @@ fun OvertimeScreen(
     monthKey: String,
     profile: WorkerProfile?,
     overtimeRecords: List<OvertimeRecord>,
+    overtimeLockedDates: Set<String>,
     strings: AppStrings,
     language: AppLanguage,
     onBack: () -> Unit,
@@ -219,7 +220,7 @@ fun OvertimeScreen(
 
                 // Add overtime action; the entry form is shown only in a dialog.
                 item {
-                    val todayRecordExists = overtimeRecords.any { it.date == Formatters.todayDateStr() }
+                    val todayRecordExists = Formatters.todayDateStr() in overtimeLockedDates || overtimeRecords.any { it.date == Formatters.todayDateStr() }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
