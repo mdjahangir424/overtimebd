@@ -254,6 +254,25 @@ class WorkerRepository(
         )
     }
 
+    fun observeOvertimeDateLocks(userId: String): Flow<Set<String>> = flow {
+        val path = "users/$userId/overtime_date_locks"
+        emitAll(
+            db.collection("users").document(userId).collection("overtime_date_locks")
+                .snapshots()
+                .map { snapshot -> snapshot.documents.mapNotNull { it.getString("date") }.toSet() }
+                .catch { error ->
+                    val fsErr = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (fsErr == null && error is CancellationException) throw error
+                    if (auth.currentUser?.uid == userId) {
+                        handleFirestoreError(fsErr ?: error, OperationType.LIST, path)
+                    }
+                    throw error
+                }
+        )
+    }
+
     suspend fun saveOvertime(record: OvertimeRecord): Result<Unit> {
         val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
         if (!Formatters.isValidDdMmYyyy(record.date)) {
