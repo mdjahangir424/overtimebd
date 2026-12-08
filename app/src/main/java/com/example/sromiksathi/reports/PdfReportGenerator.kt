@@ -93,7 +93,7 @@ object PdfReportGenerator {
                 val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(PRIMARY) }
                 val dividerPaint = Paint().apply {
                     color = Color.parseColor(LINE)
-                    strokeWidth = 1f,
+                    strokeWidth = 1f
                     style = Paint.Style.STROKE
                 }
                 val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
