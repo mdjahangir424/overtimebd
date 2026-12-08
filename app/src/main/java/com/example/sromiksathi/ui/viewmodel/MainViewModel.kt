@@ -350,10 +350,13 @@ class MainViewModel(
             }
             // Only one overtime record is allowed for each calendar date.
             // Editing the existing record is allowed, but creating a second one is not.
-            val sameDateRecords = (dataState.value as? UiState.Success)?.data?.overtimeRecords
+            val currentData = (dataState.value as? UiState.Success)?.data
+            val sameDateRecords = currentData?.overtimeRecords
                 ?.filter { it.date == date && it.id != existingId }
                 .orEmpty()
-            if (sameDateRecords.isNotEmpty()) {
+            val dateAlreadyLocked = date in (currentData?.overtimeLockedDates ?: emptySet()) &&
+                currentData?.overtimeRecords?.any { it.id == existingId && it.date == date } != true
+            if (sameDateRecords.isNotEmpty() || dateAlreadyLocked) {
                 _snackbarMessage.value = "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।"
                 return@launch
             }
