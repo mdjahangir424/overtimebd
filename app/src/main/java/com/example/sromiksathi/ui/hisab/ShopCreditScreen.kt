@@ -445,7 +445,7 @@ fun ShopCreditScreen(
                         Text(validationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                     Text("বর্তমান বাকি: ${Formatters.formatTaka(shop.currentBalance, language)}", fontWeight = FontWeight.Bold)
-                    OutlinedTextField(value = date, onValueChange = { date = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = date, onDateSelected = { date = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text("জমা পরিমাণ (৳)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }
