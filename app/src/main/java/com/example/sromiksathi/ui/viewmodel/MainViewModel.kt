@@ -72,6 +72,7 @@ data class MainDataBundle(
     val profile: WorkerProfile?,
     val salaryRecords: List<SalaryRecord>,
     val overtimeRecords: List<OvertimeRecord>,
+    val overtimeLockedDates: Set<String>,
     val attendanceRecords: List<AttendanceRecord>,
     val shops: List<ShopAccount>,
     val shopTransactions: List<ShopTransaction>,
@@ -105,9 +106,10 @@ class MainViewModel(
         workerRepo.observeProfile(currentUserId),
         workerRepo.observeSalaryRecords(currentUserId),
         workerRepo.observeOvertimeRecords(currentUserId),
+        workerRepo.observeOvertimeDateLocks(currentUserId),
         workerRepo.observeAttendanceRecords(currentUserId)
-    ) { profile, salaries, ot, att ->
-        listOf(profile, salaries, ot, att)
+    ) { profile, salaries, ot, otLocks, att ->
+        listOf(profile, salaries, ot, otLocks, att)
     }
 
     private val ledgerPart1Flow = combine(
@@ -136,7 +138,8 @@ class MainViewModel(
             profile = core[0] as WorkerProfile?,
             salaryRecords = core[1] as List<SalaryRecord>,
             overtimeRecords = core[2] as List<OvertimeRecord>,
-            attendanceRecords = core[3] as List<AttendanceRecord>,
+            overtimeLockedDates = core[3] as Set<String>,
+            attendanceRecords = core[4] as List<AttendanceRecord>,
             shops = l1[0] as List<ShopAccount>,
             shopTransactions = l1[1] as List<ShopTransaction>,
             loans = l1[2] as List<PersonalLoan>,
