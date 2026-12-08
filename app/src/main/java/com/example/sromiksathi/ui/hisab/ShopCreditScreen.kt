@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.hisab
 
+import com.example.sromiksathi.ui.components.DatePickerField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -398,7 +399,7 @@ fun ShopCreditScreen(
                     if (validationError.isNotBlank()) {
                         Text(validationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
-                    OutlinedTextField(value = date, onValueChange = { date = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = date, onDateSelected = { date = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = product, onValueChange = { product = it; validationError = "" }, label = { Text("পণ্যের নাম (যেমন: চাল ও তেল)") }, singleLine = true)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(value = qty, onValueChange = { qty = it; validationError = "" }, label = { Text("পরিমাণ") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.weight(1f))
@@ -444,7 +445,7 @@ fun ShopCreditScreen(
                         Text(validationError, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                     Text("বর্তমান বাকি: ${Formatters.formatTaka(shop.currentBalance, language)}", fontWeight = FontWeight.Bold)
-                    OutlinedTextField(value = date, onValueChange = { date = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = date, onDateSelected = { date = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text("জমা পরিমাণ (৳)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }

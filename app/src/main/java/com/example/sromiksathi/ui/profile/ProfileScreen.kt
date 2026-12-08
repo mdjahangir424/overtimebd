@@ -853,6 +853,7 @@ fun ProfileScreen(
         ProfileEditorDialog(
             initial = p,
             strings = strings,
+            language = language,
             onDismiss = { showProfileEditor = false },
             onSave = { updated ->
                 onSaveProfile(updated, profileExistsInDb)

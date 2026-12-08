@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.profile
 
+import com.example.sromiksathi.ui.components.DatePickerField
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -166,6 +167,7 @@ private fun SalaryRow(label: String, value: String, highlight: Boolean = false) 
 fun ProfileEditorDialog(
     initial: WorkerProfile,
     strings: AppStrings,
+    language: AppLanguage,
     onDismiss: () -> Unit,
     onSave: (WorkerProfile) -> Unit
 ) {
@@ -209,7 +211,7 @@ fun ProfileEditorDialog(
                 item { OutlinedTextField(value = factoryLoc, onValueChange = { factoryLoc = it }, label = { Text("কারখানার অবস্থান") }, singleLine = true) }
                 item { OutlinedTextField(value = designation, onValueChange = { designation = it }, label = { Text("পদবি (যেমন: অপারেটর)") }, singleLine = true) }
                 item { OutlinedTextField(value = empId, onValueChange = { empId = it }, label = { Text("আইডি নম্বর (ঐচ্ছিক)") }, singleLine = true) }
-                item { OutlinedTextField(value = joiningDate, onValueChange = { joiningDate = it; validationError = "" }, label = { Text("যোগদানের তারিখ (DD-MM-YYYY)") }, singleLine = true) }
+                item { DatePickerField(value = joiningDate, onDateSelected = { joiningDate = it; validationError = "" }, label = "যোগদানের তারিখ (DD-MM-YYYY)", language = language) }
                 item { OutlinedTextField(value = grade, onValueChange = { grade = it }, label = { Text("বেতন গ্রেড (Grade 1-4 / Custom)") }, singleLine = true) }
                 item { OutlinedTextField(value = basic, onValueChange = { basic = it; validationError = "" }, label = { Text("মূল বেতন (Basic ৳)*") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true) }
                 item { OutlinedTextField(value = houseRent, onValueChange = { houseRent = it }, label = { Text("বাড়ি ভাড়া ভাতা (৳)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true) }
