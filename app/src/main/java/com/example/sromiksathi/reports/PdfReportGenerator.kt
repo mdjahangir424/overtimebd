@@ -93,7 +93,8 @@ object PdfReportGenerator {
                 val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor(PRIMARY) }
                 val dividerPaint = Paint().apply {
                     color = Color.parseColor(LINE)
-                    strokeWidth = 1f
+                    strokeWidth = 1f,
+                    style = Paint.Style.STROKE
                 }
                 val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Color.WHITE
@@ -165,7 +166,19 @@ object PdfReportGenerator {
                         pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
                         page = pdf.startPage(pageInfo)
                         canvas = page.canvas
-                        y = 44f
+                        headerBgPaint.shader = LinearGradient(
+                            0f, 0f, PAGE_WIDTH.toFloat(), 54f,
+                            Color.parseColor("#4B8DFF"),
+                            Color.parseColor(PRIMARY_DARK),
+                            Shader.TileMode.CLAMP
+                        )
+                        canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 54f, headerBgPaint)
+                        headerBgPaint.shader = null
+                        canvas.drawText(
+                            if (isBn) "Overtime BD — ${reportType.titleBn}" else "Overtime BD — ${reportType.titleEn}",
+                            MARGIN, 32f, titlePaint
+                        )
+                        y = 72f
                     }
                 }
 
@@ -177,7 +190,6 @@ object PdfReportGenerator {
                         .build()
                     val isSection = paint === sectionPaint
                     val isEmphasis = paint === boldBodyPaint
-                    val horizontalInset = if (isSection || isEmphasis) 0f else 0f
                     val verticalPadding = if (isSection || isEmphasis) 9f else 0f
                     val blockHeight = layout.height + verticalPadding * 2f
                     ensureSpace(blockHeight + extraSpacing)
