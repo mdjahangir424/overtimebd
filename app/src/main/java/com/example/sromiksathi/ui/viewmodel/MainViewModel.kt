@@ -345,12 +345,13 @@ class MainViewModel(
                 _snackbarMessage.value = "সঠিক ওভারটাইম সময় লিখুন (১ মিনিট - ২৪ ঘণ্টা)।"
                 return@launch
             }
-            // Several records can share a date, so the 24h cap must apply to the day's total.
-            val sameDayOtherMinutes = (dataState.value as? UiState.Success)?.data?.overtimeRecords
+            // Only one overtime record is allowed for each calendar date.
+            // Editing the existing record is allowed, but creating a second one is not.
+            val sameDateRecords = (dataState.value as? UiState.Success)?.data?.overtimeRecords
                 ?.filter { it.date == date && it.id != existingId }
-                ?.sumOf { it.totalMinutes } ?: 0
-            if (sameDayOtherMinutes + totalMin > 1440) {
-                _snackbarMessage.value = "একই তারিখে মোট ওভারটাইম ২৪ ঘণ্টার বেশি হতে পারে না।"
+                .orEmpty()
+            if (sameDateRecords.isNotEmpty()) {
+                _snackbarMessage.value = "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।"
                 return@launch
             }
             val p = profile ?: WorkerProfile()
