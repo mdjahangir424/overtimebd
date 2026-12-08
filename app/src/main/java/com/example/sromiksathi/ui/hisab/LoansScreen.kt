@@ -314,7 +314,7 @@ fun LoansScreen(
                     }
                     Text("বাকি আছে: ${Formatters.formatTaka(loan.remainingAmount, language)}", fontWeight = FontWeight.Bold)
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text("টাকার পরিমাণ (৳)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
-                    OutlinedTextField(value = date, onValueChange = { date = it; validationError = "" }, label = { Text(strings.dateLabel) }, singleLine = true)
+                    DatePickerField(value = date, onDateSelected = { date = it; validationError = "" }, label = strings.dateLabel, language = language)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }
             },
