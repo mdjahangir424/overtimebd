@@ -220,19 +220,20 @@ fun OvertimeScreen(
 
                 // Add overtime action; the entry form is shown only in a dialog.
                 item {
-                    val todayRecordExists = Formatters.todayDateStr() in overtimeLockedDates || overtimeRecords.any { it.date == Formatters.todayDateStr() }
+                    val entryDate = initialDate?.takeIf { Formatters.isValidDdMmYyyy(it) } ?: Formatters.todayDateStr()
+                    val entryDateExists = entryDate in overtimeLockedDates || overtimeRecords.any { it.date == entryDate }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             onClick = {
                                 editingId = ""
-                                dateInput = Formatters.todayDateStr()
+                                dateInput = entryDate
                                 hoursInput = "2"
                                 minutesInput = "0"
                                 notesInput = ""
                                 validationError = ""
                                 showEntryDialog = true
                             },
-                            enabled = !todayRecordExists,
+                            enabled = !entryDateExists,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
@@ -240,15 +241,19 @@ fun OvertimeScreen(
                             shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
-                                if (language == AppLanguage.BN) "ওভারটাইম যোগ করুন" else "Add Overtime"
+                                if (entryDateExists) {
+                                    if (language == AppLanguage.BN) "এই তারিখের ওভারটাইম সংরক্ষিত" else "Overtime already saved for this date"
+                                } else {
+                                    if (language == AppLanguage.BN) "ওভারটাইম যোগ করুন" else "Add Overtime"
+                                }
                             )
                         }
-                        if (todayRecordExists) {
+                        if (entryDateExists) {
                             Text(
                                 text = if (language == AppLanguage.BN) {
                                     "আজকের ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে। একই তারিখে আর যোগ করা যাবে না।"
                                 } else {
-                                    "Today's overtime has already been saved. Only one entry is allowed per date."
+                                    "An overtime entry already exists for this date. Only one entry is allowed per date."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
