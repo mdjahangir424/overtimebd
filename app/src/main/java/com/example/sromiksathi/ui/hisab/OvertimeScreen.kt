@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.hisab
 
+import com.example.sromiksathi.ui.components.DatePickerField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -360,12 +361,13 @@ fun OvertimeScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
+                    DatePickerField(
                         value = dateInput,
-                        onValueChange = { dateInput = it; validationError = "" },
-                        label = { Text(strings.dateLabel) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("ot_date_input")
+                        onDateSelected = { dateInput = it; validationError = "" },
+                        label = strings.dateLabel,
+                        language = language,
+                        modifier = Modifier.fillMaxWidth(),
+                        testTag = "ot_date_input"
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
