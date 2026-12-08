@@ -294,12 +294,20 @@ class WorkerRepository(
         val docRef = if (record.id.isNotBlank()) records.document(record.id) else records.document()
         val lockRef = lockCollection.document(record.date)
         return try {
+            // Query legacy/random-ID records before the transaction. New app writes are
+            // serialized by the permanent date-lock document inside the transaction.
+            val sameDateRecords = records.whereEqualTo("date", record.date).get().await()
+            if (record.id.isBlank() && sameDateRecords.documents.isNotEmpty()) {
+                throw IllegalStateException("এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।")
+            }
+            if (record.id.isNotBlank() && sameDateRecords.documents.any { it.id != record.id }) {
+                throw IllegalStateException("এই তারিখে অন্য একটি ওভারটাইম রেকর্ড রয়েছে।")
+            }
             db.runTransaction { tx ->
                 if (record.id.isBlank()) {
                     // A permanent date lock plus a query check protects both new and legacy records.
                     val lockSnapshot = tx.get(lockRef)
-                    val sameDateRecords = tx.get(records.whereEqualTo("date", record.date))
-                    if (lockSnapshot.exists() || sameDateRecords.documents.isNotEmpty()) {
+                    if (lockSnapshot.exists()) {
                         throw IllegalStateException("এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।")
                     }
                     val payload = mapOf(
@@ -336,11 +344,9 @@ class WorkerRepository(
                     } else {
                         tx.get(lockRef)
                     }
-                    val sameDateRecords = tx.get(records.whereEqualTo("date", record.date))
-                    val conflictingRecord = sameDateRecords.documents.any { it.id != record.id }
                     val lockOwnedByAnotherRecord = destinationLockSnapshot.exists() &&
                         destinationLockSnapshot.getString("recordId") != record.id
-                    if (conflictingRecord || lockOwnedByAnotherRecord) {
+                    if (lockOwnedByAnotherRecord) {
                         throw IllegalStateException("এই তারিখে অন্য একটি ওভারটাইম রেকর্ড রয়েছে।")
                     }
                     val payload = mapOf(
