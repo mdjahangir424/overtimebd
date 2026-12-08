@@ -1,11 +1,11 @@
 {
   "app": "Overtime BD",
   "package_name": "com.jannasoft.overtimebd",
-  "version": "1.1.7",
-  "title": "Overtime BD v1.1.7",
-  "notes": "## What's Changed\r\n* Automatically sync website downloads with latest release by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/30\r\n* Hide account actions from worker profile by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/31\r\n* Add shop editing and deletion to Shop Credit by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/32\r\n* Prepare Overtime BD v1.1.7 release by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/33\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.6...v1.1.7",
+  "version": "1.1.8",
+  "title": "Overtime BD v1.1.8",
+  "notes": "## What's Changed\r\n* Enhance Overtime BD landing page with JavaScript interactions by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/34\r\n* Add live Bangladesh date and time display by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/35\r\n* Add smooth JavaScript animation to FAQ by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/36\r\n* Add interactive hover animation to feature cards by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/37\r\n* Add hover animations to onboarding and privacy cards by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/38\r\n* Apply consistent animations across all website pages by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/39\r\n* Redesign the Overtime BD landing page footer by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/40\r\n* Apply the branded footer across all website pages by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/41\r\n* Fix footer download button hover underline and alignment by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/42\r\n* Enable Back to Top on every website page by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/43\r\n* Add subtle live indicator to Bangladesh clock by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/44\r\n* Add Refunds & Returns Policy page by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/45\r\n* Align Refunds & Returns page with existing legal pages by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/46\r\n* Add one overtime entry per date and move form to dialog by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/47\r\n* Use calendar date picker in every date-entry field by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/48\r\n* Release: bump Android version to 1.1.8 by @mdjahangir424 in https://github.com/mdjahangir424/overtimebd/pull/49\r\n\r\n\r\n**Full Changelog**: https://github.com/mdjahangir424/overtimebd/compare/v1.1.7...v1.1.8",
   "mandatory": false,
-  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.7",
-  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.7/app-release.apk",
-  "published_at": "2026-12-06T03:39:35.050Z"
+  "release_url": "https://github.com/mdjahangir424/overtimebd/releases/tag/v1.1.8",
+  "apk_url": "https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.8/app-release.apk",
+  "published_at": "2026-12-08T03:52:44.304Z"
 }
