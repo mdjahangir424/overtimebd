@@ -332,8 +332,8 @@ service cloud.firestore {
         allow get, list: if isOwner(userId);
         allow create: if isGoogleOwner(userId) &&
                          isDdMmYyyy(dateId) &&
-                         incoming().keys().hasAll(['userId', 'date', 'recordId', 'createdAt']) &&
-                         incoming().keys().hasOnly(['userId', 'date', 'recordId', 'createdAt']) &&
+                         incoming().keys().hasAll(['userId', 'date', 'recordId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'date', 'recordId', 'createdAt', 'updatedAt']) &&
                          incoming().userId == userId &&
                          incoming().date == dateId &&
                          isValidId(incoming().recordId) &&
