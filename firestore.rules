@@ -311,13 +311,34 @@ service cloud.firestore {
                          incoming().keys().hasAll(['userId', 'date', 'monthKey', 'hours', 'minutes', 'totalMinutes', 'hourlyRate', 'earnings', 'createdAt', 'updatedAt']) &&
                          incoming().keys().hasOnly(['userId', 'date', 'monthKey', 'hours', 'minutes', 'totalMinutes', 'hourlyRate', 'earnings', 'notes', 'createdAt', 'updatedAt']) &&
                          hasValidTimestampsOnCreate(incoming()) &&
-                         isValidOvertimeRecord(incoming(), userId);
+                         isValidOvertimeRecord(incoming(), userId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)) &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)).data.recordId == recordId;
         allow update: if isGoogleOwner(userId) && isValidId(recordId) &&
                          isValidOvertimeRecord(incoming(), userId) &&
                          incoming().userId == existing().userId &&
                          hasValidTimestampsOnUpdate(incoming(), existing()) &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['date', 'monthKey', 'hours', 'minutes', 'totalMinutes', 'hourlyRate', 'earnings', 'notes', 'updatedAt']);
-        allow delete: if isGoogleOwner(userId) && isValidId(recordId);
+                         incoming().diff(existing()).affectedKeys().hasOnly(['date', 'monthKey', 'hours', 'minutes', 'totalMinutes', 'hourlyRate', 'earnings', 'notes', 'updatedAt']) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)) &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)).data.recordId == recordId;
+        allow delete: if isGoogleOwner(userId) && isValidId(recordId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(existing().date));
+      }
+
+      // --- PERMANENT OVERTIME DATE LOCKS ---
+      // A lock is created atomically with an overtime record and intentionally
+      // cannot be updated or deleted, even when the overtime record is deleted.
+      match /overtime_date_locks/{dateId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isGoogleOwner(userId) &&
+                         isDdMmYyyy(dateId) &&
+                         incoming().keys().hasAll(['userId', 'date', 'recordId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'date', 'recordId', 'createdAt', 'updatedAt']) &&
+                         incoming().userId == userId &&
+                         incoming().date == dateId &&
+                         isValidId(incoming().recordId) &&
+                         hasValidTimestampsOnCreate(incoming());
+        allow update, delete: if false;
       }
 
       // --- ATTENDANCE RECORDS ---

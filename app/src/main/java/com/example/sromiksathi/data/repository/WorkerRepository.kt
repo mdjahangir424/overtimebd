@@ -134,6 +134,7 @@ class WorkerRepository(
     }
 
     // --- SALARY HISTORY ---
+    // Keep salary history reads independent from the optional overtime date-lock collection.
     fun observeSalaryRecords(userId: String): Flow<List<SalaryRecord>> = flow {
         val path = "users/$userId/salary_records"
         emitAll(
@@ -254,6 +255,21 @@ class WorkerRepository(
         )
     }
 
+    fun observeOvertimeDateLocks(userId: String): Flow<Set<String>> = flow {
+        val path = "users/$userId/overtime_date_locks"
+        emitAll(
+            db.collection("users").document(userId).collection("overtime_date_locks")
+                .snapshots()
+                .map { snapshot -> snapshot.documents.mapNotNull { it.getString("date") }.toSet() }
+                .catch { error ->
+                    // Date locks are additive; keep the main data flow usable if
+                    // Firestore rules have not yet been deployed for this collection.
+                    if (error is CancellationException) throw error
+                    emit(emptySet<String>())
+                }
+        )
+    }
+
     suspend fun saveOvertime(record: OvertimeRecord): Result<Unit> {
         val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
         if (!Formatters.isValidDdMmYyyy(record.date)) {
@@ -270,41 +286,98 @@ class WorkerRepository(
         val safeEarnings = com.example.sromiksathi.core.util.FinancialCalculators.round2(
             com.example.sromiksathi.core.util.FinancialCalculators.sanitizeNonNegative(record.earnings)
         )
-        val docRef = if (record.id.isNotBlank()) {
-            db.collection("users").document(uid).collection("overtime_records").document(record.id)
-        } else {
-            db.collection("users").document(uid).collection("overtime_records").document()
-        }
+        val records = db.collection("users").document(uid).collection("overtime_records")
+        val lockCollection = db.collection("users").document(uid).collection("overtime_date_locks")
+        val docRef = if (record.id.isNotBlank()) records.document(record.id) else records.document()
+        val lockRef = lockCollection.document(record.date)
         return try {
-            if (record.id.isBlank()) {
-                val payload = mapOf(
-                    "userId" to uid,
-                    "date" to record.date,
-                    "monthKey" to Formatters.dateToMonthKey(record.date),
-                    "hours" to (totalMin / 60),
-                    "minutes" to (totalMin % 60),
-                    "totalMinutes" to totalMin,
-                    "hourlyRate" to safeRate,
-                    "earnings" to safeEarnings,
-                    "notes" to record.notes.trim().take(300),
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
-                docRef.set(payload).await()
-            } else {
-                val updates = mapOf(
-                    "date" to record.date,
-                    "monthKey" to Formatters.dateToMonthKey(record.date),
-                    "hours" to (totalMin / 60),
-                    "minutes" to (totalMin % 60),
-                    "totalMinutes" to totalMin,
-                    "hourlyRate" to safeRate,
-                    "earnings" to safeEarnings,
-                    "notes" to record.notes.trim().take(300),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
-                docRef.update(updates).await()
+            // Query legacy/random-ID records before the transaction. New app writes are
+            // serialized by the permanent date-lock document inside the transaction.
+            val sameDateRecords = records.whereEqualTo("date", record.date).get().await()
+            if (record.id.isBlank() && sameDateRecords.documents.isNotEmpty()) {
+                throw IllegalStateException("এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।")
             }
+            if (record.id.isNotBlank() && sameDateRecords.documents.any { it.id != record.id }) {
+                throw IllegalStateException("এই তারিখে অন্য একটি ওভারটাইম রেকর্ড রয়েছে।")
+            }
+            db.runTransaction { tx ->
+                if (record.id.isBlank()) {
+                    // A permanent date lock plus a query check protects both new and legacy records.
+                    val lockSnapshot = tx.get(lockRef)
+                    if (lockSnapshot.exists()) {
+                        throw IllegalStateException("এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।")
+                    }
+                    val payload = mapOf(
+                        "userId" to uid,
+                        "date" to record.date,
+                        "monthKey" to Formatters.dateToMonthKey(record.date),
+                        "hours" to (totalMin / 60),
+                        "minutes" to (totalMin % 60),
+                        "totalMinutes" to totalMin,
+                        "hourlyRate" to safeRate,
+                        "earnings" to safeEarnings,
+                        "notes" to record.notes.trim().take(300),
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                    tx.set(lockRef, mapOf(
+                        "userId" to uid,
+                        "date" to record.date,
+                        "recordId" to docRef.id,
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    ))
+                    tx.set(docRef, payload)
+                } else {
+                    val currentSnapshot = tx.get(docRef)
+                    if (!currentSnapshot.exists()) {
+                        throw IllegalStateException("ওভারটাইম রেকর্ডটি পাওয়া যায়নি।")
+                    }
+                    val oldDate = currentSnapshot.getString("date") ?: record.date
+                    val oldLockRef = lockCollection.document(oldDate)
+                    val oldLockSnapshot = if (oldDate == record.date) null else tx.get(oldLockRef)
+                    val destinationLockSnapshot = if (oldDate == record.date) {
+                        oldLockSnapshot ?: tx.get(lockRef)
+                    } else {
+                        tx.get(lockRef)
+                    }
+                    val lockOwnedByAnotherRecord = destinationLockSnapshot.exists() &&
+                        destinationLockSnapshot.getString("recordId") != record.id
+                    if (lockOwnedByAnotherRecord) {
+                        throw IllegalStateException("এই তারিখে অন্য একটি ওভারটাইম রেকর্ড রয়েছে।")
+                    }
+                    val payload = mapOf(
+                        "date" to record.date,
+                        "monthKey" to Formatters.dateToMonthKey(record.date),
+                        "hours" to (totalMin / 60),
+                        "minutes" to (totalMin % 60),
+                        "totalMinutes" to totalMin,
+                        "hourlyRate" to safeRate,
+                        "earnings" to safeEarnings,
+                        "notes" to record.notes.trim().take(300),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                    if (oldDate != record.date && oldLockSnapshot?.exists() == false) {
+                        tx.set(oldLockRef, mapOf(
+                            "userId" to uid,
+                            "date" to oldDate,
+                            "recordId" to record.id,
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        ))
+                    }
+                    if (!destinationLockSnapshot.exists()) {
+                        tx.set(lockRef, mapOf(
+                            "userId" to uid,
+                            "date" to record.date,
+                            "recordId" to record.id,
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        ))
+                    }
+                    tx.update(docRef, payload)
+                }
+            }.await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -316,9 +389,29 @@ class WorkerRepository(
 
     suspend fun deleteOvertime(recordId: String): Result<Unit> {
         val uid = try { requireUserId() } catch (e: Exception) { return Result.failure(e) }
-        val docRef = db.collection("users").document(uid).collection("overtime_records").document(recordId)
+        val records = db.collection("users").document(uid).collection("overtime_records")
+        val docRef = records.document(recordId)
+        val lockCollection = db.collection("users").document(uid).collection("overtime_date_locks")
         return try {
-            docRef.delete().await()
+            db.runTransaction { tx ->
+                val recordSnapshot = tx.get(docRef)
+                if (recordSnapshot.exists()) {
+                    val date = recordSnapshot.getString("date")
+                        ?: throw IllegalStateException("ওভারটাইম রেকর্ডের তারিখ পাওয়া যায়নি।")
+                    val lockRef = lockCollection.document(date)
+                    val lockSnapshot = tx.get(lockRef)
+                    if (!lockSnapshot.exists()) {
+                        tx.set(lockRef, mapOf(
+                            "userId" to uid,
+                            "date" to date,
+                            "recordId" to recordId,
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        ))
+                    }
+                    tx.delete(docRef)
+                }
+            }.await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

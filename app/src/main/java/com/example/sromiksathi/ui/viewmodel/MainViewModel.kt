@@ -72,6 +72,7 @@ data class MainDataBundle(
     val profile: WorkerProfile?,
     val salaryRecords: List<SalaryRecord>,
     val overtimeRecords: List<OvertimeRecord>,
+    val overtimeLockedDates: Set<String>,
     val attendanceRecords: List<AttendanceRecord>,
     val shops: List<ShopAccount>,
     val shopTransactions: List<ShopTransaction>,
@@ -105,9 +106,10 @@ class MainViewModel(
         workerRepo.observeProfile(currentUserId),
         workerRepo.observeSalaryRecords(currentUserId),
         workerRepo.observeOvertimeRecords(currentUserId),
+        workerRepo.observeOvertimeDateLocks(currentUserId),
         workerRepo.observeAttendanceRecords(currentUserId)
-    ) { profile, salaries, ot, att ->
-        listOf(profile, salaries, ot, att)
+    ) { profile, salaries, ot, otLocks, att ->
+        listOf(profile, salaries, ot, otLocks, att)
     }
 
     private val ledgerPart1Flow = combine(
@@ -136,7 +138,8 @@ class MainViewModel(
             profile = core[0] as WorkerProfile?,
             salaryRecords = core[1] as List<SalaryRecord>,
             overtimeRecords = core[2] as List<OvertimeRecord>,
-            attendanceRecords = core[3] as List<AttendanceRecord>,
+            overtimeLockedDates = core[3] as Set<String>,
+            attendanceRecords = core[4] as List<AttendanceRecord>,
             shops = l1[0] as List<ShopAccount>,
             shopTransactions = l1[1] as List<ShopTransaction>,
             loans = l1[2] as List<PersonalLoan>,
@@ -345,12 +348,16 @@ class MainViewModel(
                 _snackbarMessage.value = "সঠিক ওভারটাইম সময় লিখুন (১ মিনিট - ২৪ ঘণ্টা)।"
                 return@launch
             }
-            // Several records can share a date, so the 24h cap must apply to the day's total.
-            val sameDayOtherMinutes = (dataState.value as? UiState.Success)?.data?.overtimeRecords
+            // Only one overtime record is allowed for each calendar date.
+            // Editing the existing record is allowed, but creating a second one is not.
+            val currentData = (dataState.value as? UiState.Success)?.data
+            val sameDateRecords = currentData?.overtimeRecords
                 ?.filter { it.date == date && it.id != existingId }
-                ?.sumOf { it.totalMinutes } ?: 0
-            if (sameDayOtherMinutes + totalMin > 1440) {
-                _snackbarMessage.value = "একই তারিখে মোট ওভারটাইম ২৪ ঘণ্টার বেশি হতে পারে না।"
+                .orEmpty()
+            val dateAlreadyLocked = date in (currentData?.overtimeLockedDates ?: emptySet()) &&
+                currentData?.overtimeRecords?.any { it.id == existingId && it.date == date } != true
+            if (sameDateRecords.isNotEmpty() || dateAlreadyLocked) {
+                _snackbarMessage.value = "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।"
                 return@launch
             }
             val p = profile ?: WorkerProfile()

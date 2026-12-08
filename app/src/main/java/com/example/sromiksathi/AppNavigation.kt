@@ -1041,6 +1041,7 @@ private fun AuthenticatedAppScaffold(
                                 monthKey = selectedMonthKey,
                                 profile = bundle.profile,
                                 overtimeRecords = bundle.overtimeRecords,
+                                overtimeLockedDates = bundle.overtimeLockedDates,
                                 strings = strings,
                                 language = settings.language,
                                 onBack = { navController.popBackStack() },

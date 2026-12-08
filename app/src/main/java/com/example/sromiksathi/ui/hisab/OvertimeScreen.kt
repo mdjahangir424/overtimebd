@@ -70,6 +70,7 @@ fun OvertimeScreen(
     monthKey: String,
     profile: WorkerProfile?,
     overtimeRecords: List<OvertimeRecord>,
+    overtimeLockedDates: Set<String>,
     strings: AppStrings,
     language: AppLanguage,
     onBack: () -> Unit,
@@ -91,6 +92,7 @@ fun OvertimeScreen(
     var notesInput by remember { mutableStateOf("") }
     var validationError by remember { mutableStateOf("") }
     var deleteCandidate by remember { mutableStateOf<OvertimeRecord?>(null) }
+    var showEntryDialog by remember { mutableStateOf(false) }
 
     val monthRecords = overtimeRecords.filter { it.monthKey == monthKey }
     val monthTotalMinutes = monthRecords.sumOf { it.totalMinutes }
@@ -216,129 +218,46 @@ fun OvertimeScreen(
                     }
                 }
 
-                // OT Entry Form
+                // Add overtime action; the entry form is shown only in a dialog.
                 item {
-                    Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                    val entryDate = initialDate?.takeIf { Formatters.isValidDdMmYyyy(it) } ?: Formatters.todayDateStr()
+                    val entryDateExists = entryDate in overtimeLockedDates || overtimeRecords.any { it.date == entryDate }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                editingId = ""
+                                dateInput = entryDate
+                                hoursInput = "2"
+                                minutesInput = "0"
+                                notesInput = ""
+                                validationError = ""
+                                showEntryDialog = true
+                            },
+                            enabled = !entryDateExists,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("add_overtime_button"),
+                            shape = RoundedCornerShape(14.dp)
                         ) {
                             Text(
-                                text = if (editingId.isBlank()) {
-                                    if (language == AppLanguage.BN) "নতুন ওভারটাইম যোগ করুন" else "Add Daily Overtime"
+                                if (entryDateExists) {
+                                    if (language == AppLanguage.BN) "এই তারিখের ওভারটাইম সংরক্ষিত" else "Overtime already saved for this date"
                                 } else {
-                                    if (language == AppLanguage.BN) "ওভারটাইম সম্পাদনা করুন" else "Edit Overtime"
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                    if (language == AppLanguage.BN) "ওভারটাইম যোগ করুন" else "Add Overtime"
+                                }
                             )
-                            OutlinedTextField(
-                                value = dateInput,
-                                onValueChange = { dateInput = it; validationError = "" },
-                                label = { Text(strings.dateLabel) },
-                                singleLine = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("ot_date_input")
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = hoursInput,
-                                    onValueChange = { hoursInput = it.filter { c -> c.isDigit() }; validationError = "" },
-                                    label = { Text(strings.hoursLabel) },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    singleLine = true,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("ot_hours_input")
-                                )
-                                OutlinedTextField(
-                                    value = minutesInput,
-                                    onValueChange = { minutesInput = it.filter { c -> c.isDigit() }; validationError = "" },
-                                    label = { Text(strings.minutesLabel) },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    singleLine = true,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("ot_minutes_input")
-                                )
-                            }
-                            OutlinedTextField(
-                                value = notesInput,
-                                onValueChange = { notesInput = it },
-                                label = { Text(strings.notesOptional) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            if (validationError.isNotBlank()) {
-                                Text(
-                                    text = validationError,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
+                        }
+                        if (entryDateExists) {
                             Text(
                                 text = if (language == AppLanguage.BN) {
-                                    "আনুমানিক ওটি আয়: ${Formatters.formatTaka(previewEarnings, language)}"
+                                    "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে। একই তারিখে আর যোগ করা যাবে না।"
                                 } else {
-                                    "Estimated OT Pay: ${Formatters.formatTaka(previewEarnings, language)}"
+                                    "An overtime entry already exists for this date. Only one entry is allowed per date."
                                 },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = IncomeEmerald
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = {
-                                        val trimmedDate = dateInput.trim()
-                                        when {
-                                            !Formatters.isValidDdMmYyyy(trimmedDate) -> {
-                                                validationError = if (language == AppLanguage.BN) {
-                                                    "সঠিক তারিখ দিন (DD-MM-YYYY)"
-                                                } else {
-                                                    "Enter a valid date (DD-MM-YYYY)"
-                                                }
-                                            }
-                                            previewMinutes !in 1..1440 -> {
-                                                validationError = if (language == AppLanguage.BN) {
-                                                    "ওভারটাইম ১ মিনিট থেকে ২৪ ঘণ্টার মধ্যে হতে হবে।"
-                                                } else {
-                                                    "Overtime must be between 1 minute and 24 hours."
-                                                }
-                                            }
-                                            else -> {
-                                                validationError = ""
-                                                onSaveOvertime(editingId, trimmedDate, parsedHours, parsedMinutes, notesInput.trim())
-                                                editingId = ""
-                                                notesInput = ""
-                                            }
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(14.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(48.dp)
-                                        .testTag("save_ot_button")
-                                ) {
-                                    Text(strings.save)
-                                }
-                                if (editingId.isNotBlank()) {
-                                    TextButton(onClick = {
-                                        editingId = ""
-                                        notesInput = ""
-                                        validationError = ""
-                                    }) {
-                                        Text(strings.cancel)
-                                    }
-                                }
-                            }
                         }
                     }
                 }
@@ -405,6 +324,8 @@ fun OvertimeScreen(
                                     hoursInput = rec.hours.toString()
                                     minutesInput = rec.minutes.toString()
                                     notesInput = rec.notes
+                                    validationError = ""
+                                    showEntryDialog = true
                                 }) {
                                     Icon(Icons.Default.Edit, contentDescription = strings.edit)
                                 }
@@ -419,6 +340,131 @@ fun OvertimeScreen(
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
         }
+    }
+
+    if (showEntryDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showEntryDialog = false
+                validationError = ""
+            },
+            title = {
+                Text(
+                    text = if (editingId.isBlank()) {
+                        if (language == AppLanguage.BN) "নতুন ওভারটাইম যোগ করুন" else "Add Daily Overtime"
+                    } else {
+                        if (language == AppLanguage.BN) "ওভারটাইম সম্পাদনা করুন" else "Edit Overtime"
+                    },
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = dateInput,
+                        onValueChange = { dateInput = it; validationError = "" },
+                        label = { Text(strings.dateLabel) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("ot_date_input")
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = hoursInput,
+                            onValueChange = { hoursInput = it.filter { c -> c.isDigit() }; validationError = "" },
+                            label = { Text(strings.hoursLabel) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("ot_hours_input")
+                        )
+                        OutlinedTextField(
+                            value = minutesInput,
+                            onValueChange = { minutesInput = it.filter { c -> c.isDigit() }; validationError = "" },
+                            label = { Text(strings.minutesLabel) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).testTag("ot_minutes_input")
+                        )
+                    }
+                    OutlinedTextField(
+                        value = notesInput,
+                        onValueChange = { notesInput = it },
+                        label = { Text(strings.notesOptional) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (validationError.isNotBlank()) {
+                        Text(
+                            text = validationError,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Text(
+                        text = if (language == AppLanguage.BN) {
+                            "আনুমানিক ওটি আয়: ${Formatters.formatTaka(previewEarnings, language)}"
+                        } else {
+                            "Estimated OT Pay: ${Formatters.formatTaka(previewEarnings, language)}"
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = IncomeEmerald
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val trimmedDate = dateInput.trim()
+                        val duplicateDate = overtimeRecords.any { it.date == trimmedDate && it.id != editingId }
+                        when {
+                            !Formatters.isValidDdMmYyyy(trimmedDate) -> {
+                                validationError = if (language == AppLanguage.BN) {
+                                    "সঠিক তারিখ দিন (DD-MM-YYYY)"
+                                } else {
+                                    "Enter a valid date (DD-MM-YYYY)"
+                                }
+                            }
+                            editingId.isBlank() && duplicateDate -> {
+                                validationError = if (language == AppLanguage.BN) {
+                                    "এই তারিখে ওভারটাইম ইতোমধ্যে সংরক্ষণ করা হয়েছে।"
+                                } else {
+                                    "An overtime entry already exists for this date."
+                                }
+                            }
+                            previewMinutes !in 1..1440 -> {
+                                validationError = if (language == AppLanguage.BN) {
+                                    "ওভারটাইম ১ মিনিট থেকে ২৪ ঘণ্টার মধ্যে হতে হবে।"
+                                } else {
+                                    "Overtime must be between 1 minute and 24 hours."
+                                }
+                            }
+                            else -> {
+                                validationError = ""
+                                onSaveOvertime(editingId, trimmedDate, parsedHours, parsedMinutes, notesInput.trim())
+                                editingId = ""
+                                notesInput = ""
+                                showEntryDialog = false
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.testTag("save_ot_button")
+                ) { Text(strings.save) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showEntryDialog = false
+                        editingId = ""
+                        notesInput = ""
+                        validationError = ""
+                    }
+                ) { Text(strings.cancel) }
+            }
+        )
     }
 
     deleteCandidate?.let { rec ->
