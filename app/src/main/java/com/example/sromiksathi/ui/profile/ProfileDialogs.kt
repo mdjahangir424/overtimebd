@@ -167,6 +167,7 @@ private fun SalaryRow(label: String, value: String, highlight: Boolean = false) 
 fun ProfileEditorDialog(
     initial: WorkerProfile,
     strings: AppStrings,
+    language: AppLanguage,
     onDismiss: () -> Unit,
     onSave: (WorkerProfile) -> Unit
 ) {
