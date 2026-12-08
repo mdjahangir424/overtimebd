@@ -300,7 +300,8 @@ class WorkerRepository(
                         "userId" to uid,
                         "date" to record.date,
                         "recordId" to docRef.id,
-                        "createdAt" to FieldValue.serverTimestamp()
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
                     ))
                     tx.set(docRef, payload)
                 } else {
@@ -339,7 +340,8 @@ class WorkerRepository(
                             "userId" to uid,
                             "date" to oldDate,
                             "recordId" to record.id,
-                            "createdAt" to FieldValue.serverTimestamp()
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "updatedAt" to FieldValue.serverTimestamp()
                         ))
                     }
                     if (!destinationLockSnapshot.exists()) {
@@ -347,7 +349,8 @@ class WorkerRepository(
                             "userId" to uid,
                             "date" to record.date,
                             "recordId" to record.id,
-                            "createdAt" to FieldValue.serverTimestamp()
+                            "createdAt" to FieldValue.serverTimestamp(),
+                            "updatedAt" to FieldValue.serverTimestamp()
                         ))
                     }
                     tx.update(docRef, payload)
@@ -381,7 +384,7 @@ class WorkerRepository(
                             "date" to date,
                             "recordId" to recordId,
                             "createdAt" to FieldValue.serverTimestamp(),
-                            "deleted" to true
+                            "updatedAt" to FieldValue.serverTimestamp()
                         ))
                     }
                     tx.delete(docRef)
