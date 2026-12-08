@@ -813,6 +813,7 @@ private fun AuthenticatedAppScaffold(
                                 monthKey = selectedMonthKey,
                                 attendanceRecords = bundle.attendanceRecords,
                                 overtimeRecords = bundle.overtimeRecords,
+                                overtimeLockedDates = bundle.overtimeLockedDates,
                                 strings = strings,
                                 language = settings.language,
                                 onPrevMonth = { viewModel.shiftMonth(-1) },
