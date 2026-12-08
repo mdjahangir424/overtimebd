@@ -269,7 +269,7 @@ fun LoansScreen(
                     OutlinedTextField(value = amount, onValueChange = { amount = it; validationError = "" }, label = { Text("আসল টাকা (৳)*") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                     OutlinedTextField(value = interest, onValueChange = { interest = it }, label = { Text("সুদ/লাভ (ঐচ্ছিক, ডিফল্ট ০)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                     DatePickerField(value = loanDate, onDateSelected = { loanDate = it; validationError = "" }, label = strings.dateLabel, language = language)
-                    OutlinedTextField(value = returnDate, onValueChange = { returnDate = it; validationError = "" }, label = { Text("সম্ভাব্য ফেরত তারিখ") }, singleLine = true)
+                    DatePickerField(value = returnDate, onDateSelected = { returnDate = it; validationError = "" }, label = "সম্ভাব্য ফেরত তারিখ", language = language)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text(strings.notesOptional) }, singleLine = true)
                 }
             },
