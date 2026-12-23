@@ -13,5 +13,8 @@
     document.getElementById('total').textContent = money(rate * num(ids[2]));
   }
   ids.forEach(function (el) { el.addEventListener('input', update); });
+  var grade = document.getElementById('grade');
+  grade.addEventListener('change', function () { if (grade.value) { ids[0].value = grade.value; update(); } });
+  ids[0].addEventListener('input', function () { grade.value = ''; });
   update();
 })();
