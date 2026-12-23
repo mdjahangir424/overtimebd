@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ওভারটাইম ক্যালকুলেটর বাংলাদেশ (ফ্রি) | Overtime BD</title>
+<meta name="description" content="মূল বেতন ও ওভারটাইম ঘণ্টা লিখে ঘণ্টাপ্রতি রেট আর মোট ওভারটাইমের টাকা হিসাব করুন। Free overtime calculator for Bangladesh: basic ÷ 208 × 2.">
+<link rel="icon" href="brand/app-icon-512.png">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://mdjahangir424.github.io/overtimebd/overtime-calculator.html">
+<meta property="og:title" content="ওভারটাইম ক্যালকুলেটর বাংলাদেশ (ফ্রি) | Overtime BD">
+<meta property="og:description" content="মূল বেতন ও ওভারটাইম ঘণ্টা লিখে ঘণ্টাপ্রতি রেট আর মোট ওভারটাইমের টাকা হিসাব করুন। Free overtime calculator for Bangladesh: basic ÷ 208 × 2.">
+<meta property="og:url" content="https://mdjahangir424.github.io/overtimebd/overtime-calculator.html">
+<meta property="og:image" content="https://mdjahangir424.github.io/overtimebd/img/social.jpg">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Overtime BD ওভারটাইম ক্যালকুলেটর", "url": "https://mdjahangir424.github.io/overtimebd/overtime-calculator.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": ["bn", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BDT"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ওভারটাইম রেট কীভাবে বের হয়?", "acceptedAnswer": {"@type": "Answer", "text": "(মূল বেতন + মহার্ঘ বা অন্তর্বর্তী ভাতা) ÷ ২০৮ × ২।"}}, {"@type": "Question", "name": "বাড়িভাড়া বা যাতায়াত ভাতা কি ধরা হয়?", "acceptedAnswer": {"@type": "Answer", "text": "না। বাড়িভাড়া, চিকিৎসা, যাতায়াত ও খাদ্য ভাতা এই হিসাবে ধরা হয় না।"}}, {"@type": "Question", "name": "পিস রেটের শ্রমিকদের জন্য কি এই হিসাব?", "acceptedAnswer": {"@type": "Answer", "text": "না। শ্রম আইনের ১০৮ ধারার দ্বিগুণ হারের এই নিয়ম পিস রেট ভিত্তিক শ্রমিকদের জন্য প্রযোজ্য নয়।"}}]}]}</script>
+<style>
+.calc label{display:block;font-weight:700;margin:14px 0 4px}
+.calc input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.calc output{display:block;font-size:1.8rem;font-weight:800;color:var(--primary)}
+.calc .res{background:var(--tint);border-radius:16px;padding:16px;margin-top:18px}
+</style>
+</head>
+<body>
+<input type="radio" name="lang" id="lang-bn" class="sr" checked aria-label="বাংলা"><input type="radio" name="lang" id="lang-en" class="sr" aria-label="English"><input type="checkbox" id="menu-toggle" class="sr" aria-label="Menu">
+<header class="appbar"><div class="appbar-in">
+  <label for="menu-toggle" class="icon-btn" id="menuBtn" role="button" tabindex="0" aria-label="Menu / মেনু"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></label>
+  <a class="appbar-title" href="index.html"><img src="brand/app-icon-512.png" alt="" width="30" height="30">Overtime BD</a>
+  <div class="appbar-right">
+    <div class="lang-switch" role="group" aria-label="Language / ভাষা"><label for="lang-bn">বাংলা</label><label for="lang-en">EN</label></div>
+  </div>
+</div></header>
+<label for="menu-toggle" class="scrim" aria-hidden="true"></label>
+<aside class="drawer" id="drawer" aria-label="Menu">
+  <div class="drawer-head"><img src="brand/app-icon-512.png" alt="" width="56" height="56"><b>Overtime BD</b><small>আপনার কাজ, আপনার সাথী</small></div>
+  <nav><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span><span data-l="bn">হোম</span><span data-l="en">Home</span></span></a><a href="privacy-policy.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy Policy</span></span></a><a href="terms.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span><span data-l="bn">শর্তাবলি (Terms &amp; Conditions)</span><span data-l="en">Terms &amp; Conditions</span></span></a><a href="disclaimer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span><span data-l="bn">সতর্কীকরণ</span><span data-l="en">Disclaimer</span></span></a><hr><a href="delete-account.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span><span data-l="bn">অ্যাকাউন্ট মুছুন</span><span data-l="en">Delete account</span></span></a><a href="contact.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><span data-l="bn">যোগাযোগ করুন</span><span data-l="en">Contact Us</span></span></a></nav>
+</aside>
+<header class="site-header"><div class="wrap">
+  <h1><span data-l="bn">ওভারটাইম ক্যালকুলেটর</span><span data-l="en">Overtime calculator</span></h1>
+  <p><span data-l="bn">মূল বেতন আর ঘণ্টা লিখুন, টাকার হিসাব সাথে সাথে দেখুন।</span><span data-l="en">Enter your basic pay and hours to see the amount instantly.</span></p>
+</div></header>
+<main class="wrap">
+<section class="calc">
+  <noscript><p><span data-l="bn">ক্যালকুলেটর চালাতে JavaScript চালু করুন।</span><span data-l="en">Turn on JavaScript to use the calculator.</span></p></noscript>
+  <label for="basic"><span data-l="bn">মাসিক মূল বেতন (টাকা)</span><span data-l="en">Monthly basic salary (BDT)</span></label><input id="basic" inputmode="decimal" autocomplete="off" placeholder="8000">
+  <label for="extra"><span data-l="bn">মহার্ঘ / অন্তর্বর্তী ভাতা (না থাকলে ফাঁকা)</span><span data-l="en">Dearness / interim allowance (optional)</span></label><input id="extra" inputmode="decimal" autocomplete="off" placeholder="0">
+  <label for="hours"><span data-l="bn">মোট ওভারটাইম ঘণ্টা</span><span data-l="en">Total overtime hours</span></label><input id="hours" inputmode="decimal" autocomplete="off" placeholder="50">
+  <div class="res" aria-live="polite">
+    <div><span data-l="bn">ঘণ্টাপ্রতি ওভারটাইম রেট</span><span data-l="en">Hourly overtime rate</span></div><output id="rate">৳ 0.00</output>
+    <div><span data-l="bn">মোট ওভারটাইমের টাকা</span><span data-l="en">Total overtime pay</span></div><output id="total">৳ 0.00</output>
+  </div>
+  <p><span data-l="bn">এটি আনুমানিক হিসাব। বেতন স্লিপের সাথে মিলিয়ে নিন।</span><span data-l="en">This is an estimate. Check it against your pay slip.</span> <a href="disclaimer.html"><span data-l="bn">সতর্কীকরণ</span><span data-l="en">Disclaimer</span></a></p>
+</section>
+<section><h3><span data-l="bn">ওভারটাইম রেট কীভাবে বের হয়?</span><span data-l="en">How is the overtime rate calculated?</span></h3><p><span data-l="bn">(মূল বেতন + মহার্ঘ বা অন্তর্বর্তী ভাতা) ÷ ২০৮ × ২।</span><span data-l="en">(Basic + dearness or interim allowance) ÷ 208 × 2.</span></p><h3><span data-l="bn">বাড়িভাড়া বা যাতায়াত ভাতা কি ধরা হয়?</span><span data-l="en">Are house rent or conveyance included?</span></h3><p><span data-l="bn">না। বাড়িভাড়া, চিকিৎসা, যাতায়াত ও খাদ্য ভাতা এই হিসাবে ধরা হয় না।</span><span data-l="en">No. House rent, medical, conveyance and food allowances are not included.</span></p><h3><span data-l="bn">পিস রেটের শ্রমিকদের জন্য কি এই হিসাব?</span><span data-l="en">Does this apply to piece-rate workers?</span></h3><p><span data-l="bn">না। শ্রম আইনের ১০৮ ধারার দ্বিগুণ হারের এই নিয়ম পিস রেট ভিত্তিক শ্রমিকদের জন্য প্রযোজ্য নয়।</span><span data-l="en">No. The double-rate rule in section 108 of the Labour Act does not apply to piece-rate workers.</span></p><p><a href="index.html"><span data-l="bn">প্রতিদিনের ওভারটাইম লিখে রাখতে Overtime BD অ্যাপ নিন</span><span data-l="en">Get the Overtime BD app to record your overtime daily</span></a></p></section>
+</main>
+<footer class="site-footer landing-footer" aria-label="Website footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-brand-link" href="index.html" aria-label="Overtime BD home">
+          <img src="brand/app-icon-512.png" alt="" width="48" height="48" loading="lazy">
+          <span>Overtime BD</span>
+        </a>
+        <span class="footer-kicker"><span data-l="bn">স্মার্ট বেতন ও ওভারটাইম ক্যালকুলেটর</span><span data-l="en">SMART SALARY &amp; OT CALCULATOR</span></span>
+        <p><span data-l="bn">গার্মেন্টস কর্মীদের বেতন, ওভারটাইম ও দৈনন্দিন হিসাব রাখার সহজ সঙ্গী।</span><span data-l="en">A simple companion for garment workers to track salary, overtime and everyday records.</span></p>
+        <a class="footer-download" href="https://github.com/mdjahangir424/overtimebd/releases/download/v1.1.8/app-release.apk" data-latest-apk>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+          <span data-l="bn">অ্যাপ ডাউনলোড (v<span data-latest-version>1.1.8</span>)</span><span data-l="en">Download app (v<span data-latest-version>1.1.8</span>)</span>
+        </a>
+      </div>
+      <nav class="footer-column" aria-label="Quick links">
+        <h2><span data-l="bn">দ্রুত লিংক</span><span data-l="en">Explore</span></h2>
+        <a href="index.html#features"><span data-l="bn">অ্যাপের ফিচার</span><span data-l="en">Features</span></a>
+        <a href="index.html#screens"><span data-l="bn">অ্যাপের স্ক্রিন</span><span data-l="en">App screenshots</span></a>
+        <a href="index.html#how"><span data-l="bn">যেভাবে শুরু করবেন</span><span data-l="en">How to start</span></a>
+        <a href="index.html#faq"><span data-l="bn">সাধারণ প্রশ্ন</span><span data-l="en">FAQs</span></a>
+      </nav>
+      <nav class="footer-column" aria-label="Legal links">
+        <h2><span data-l="bn">গুরুত্বপূর্ণ লিংক</span><span data-l="en">Important links</span></h2>
+        <a href="privacy-policy.html"><span data-l="bn">গোপনীয়তা নীতি</span><span data-l="en">Privacy Policy</span></a>
+        <a href="terms.html"><span data-l="bn">শর্তাবলি</span><span data-l="en">Terms &amp; Conditions</span></a>
+        <a href="disclaimer.html"><span data-l="bn">সতর্কীকরণ</span><span data-l="en">Disclaimer</span></a>
+        <a href="delete-account.html"><span data-l="bn">অ্যাকাউন্ট মুছুন</span><span data-l="en">Delete account</span></a>
+        <a href="contact.html"><span data-l="bn">যোগাযোগ করুন</span><span data-l="en">Contact Us</span></a>
+      </nav>
+      <div class="footer-column footer-connect">
+        <h2><span data-l="bn">যোগাযোগ</span><span data-l="en">Get in touch</span></h2>
+        <p><span data-l="bn">কোনো প্রশ্ন বা পরামর্শ আছে?</span><span data-l="en">Have a question or suggestion?</span></p>
+        <a class="footer-contact-link" href="mailto:mdjahangiralam2528@gmail.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>mdjahangiralam2528@gmail.com</span>
+        </a>
+        <a class="footer-contact-link" href="https://github.com/mdjahangir424/overtimebd" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6S17.5 1.2 15 3a13.2 13.2 0 0 0-7 0C5.5 1.2 4.3 1.5 4.3 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7A3.4 3.4 0 0 0 8 18v4"/></svg>
+          <span><span data-l="bn">GitHub রিপোজিটরি</span><span data-l="en">GitHub repository</span></span>
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><span data-l="bn">© ২০২৬ Overtime BD. সর্বস্বত্ব সংরক্ষিত।</span><span data-l="en">© 2026 Overtime BD. All rights reserved.</span></span>
+      <span class="footer-made"><span data-l="bn">বাংলাদেশের মানুষের জন্য যত্নসহকারে তৈরি</span><span data-l="en">Made with care for Bangladesh</span> <span aria-label="Bangladesh flag">🇧🇩</span></span>
+    </div>
+  </div>
+</footer>
+<script src="lang.js"></script>
+<script src="latest-release.js" defer></script>
+<script src="overtime-calculator.js" defer></script>
+<script src="back-to-top.js" defer></script>
+</body>
+</html>
