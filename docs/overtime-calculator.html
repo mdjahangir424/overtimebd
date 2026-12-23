@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>ওভারটাইম ক্যালকুলেটর বাংলাদেশ (ফ্রি) | Overtime BD</title>
+<title>ওভারটাইম হিসাব ক্যালকুলেটর, গার্মেন্টস (ফ্রি) | Overtime BD</title>
 <meta name="description" content="মূল বেতন ও ওভারটাইম ঘণ্টা লিখে ঘণ্টাপ্রতি রেট আর মোট ওভারটাইমের টাকা হিসাব করুন। Free overtime calculator for Bangladesh: basic ÷ 208 × 2.">
 <link rel="icon" href="brand/app-icon-512.png">
 <link rel="stylesheet" href="style.css">
 <link rel="canonical" href="https://mdjahangir424.github.io/overtimebd/overtime-calculator.html">
-<meta property="og:title" content="ওভারটাইম ক্যালকুলেটর বাংলাদেশ (ফ্রি) | Overtime BD">
+<meta property="og:title" content="ওভারটাইম হিসাব ক্যালকুলেটর, গার্মেন্টস (ফ্রি) | Overtime BD">
 <meta property="og:description" content="মূল বেতন ও ওভারটাইম ঘণ্টা লিখে ঘণ্টাপ্রতি রেট আর মোট ওভারটাইমের টাকা হিসাব করুন। Free overtime calculator for Bangladesh: basic ÷ 208 × 2.">
 <meta property="og:url" content="https://mdjahangir424.github.io/overtimebd/overtime-calculator.html">
 <meta property="og:image" content="https://mdjahangir424.github.io/overtimebd/img/social.jpg">
@@ -17,7 +17,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Overtime BD ওভারটাইম ক্যালকুলেটর", "url": "https://mdjahangir424.github.io/overtimebd/overtime-calculator.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": ["bn", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BDT"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ওভারটাইম রেট কীভাবে বের হয়?", "acceptedAnswer": {"@type": "Answer", "text": "(মূল বেতন + মহার্ঘ বা অন্তর্বর্তী ভাতা) ÷ ২০৮ × ২।"}}, {"@type": "Question", "name": "বাড়িভাড়া বা যাতায়াত ভাতা কি ধরা হয়?", "acceptedAnswer": {"@type": "Answer", "text": "না। বাড়িভাড়া, চিকিৎসা, যাতায়াত ও খাদ্য ভাতা এই হিসাবে ধরা হয় না।"}}, {"@type": "Question", "name": "পিস রেটের শ্রমিকদের জন্য কি এই হিসাব?", "acceptedAnswer": {"@type": "Answer", "text": "না। শ্রম আইনের ১০৮ ধারার দ্বিগুণ হারের এই নিয়ম পিস রেট ভিত্তিক শ্রমিকদের জন্য প্রযোজ্য নয়।"}}]}]}</script>
 <style>
 .calc label{display:block;font-weight:700;margin:14px 0 4px}
-.calc input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.calc input,.calc select{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .calc output{display:block;font-size:1.8rem;font-weight:800;color:var(--primary)}
 .calc .res{background:var(--tint);border-radius:16px;padding:16px;margin-top:18px}
 </style>
@@ -38,12 +38,13 @@
 </aside>
 <header class="site-header"><div class="wrap">
   <h1><span data-l="bn">ওভারটাইম ক্যালকুলেটর</span><span data-l="en">Overtime calculator</span></h1>
-  <p><span data-l="bn">মূল বেতন আর ঘণ্টা লিখুন, টাকার হিসাব সাথে সাথে দেখুন।</span><span data-l="en">Enter your basic pay and hours to see the amount instantly.</span></p>
+  <p><span data-l="bn">গার্মেন্টস ওভারটাইম হিসাব করতে মূল বেতন আর ঘণ্টা লিখুন।</span><span data-l="en">Enter your basic pay and hours to see the amount instantly.</span></p>
 </div></header>
 <main class="wrap">
 <section class="calc">
   <noscript><p><span data-l="bn">ক্যালকুলেটর চালাতে JavaScript চালু করুন।</span><span data-l="en">Turn on JavaScript to use the calculator.</span></p></noscript>
-  <label for="basic"><span data-l="bn">মাসিক মূল বেতন (টাকা)</span><span data-l="en">Monthly basic salary (BDT)</span></label><input id="basic" inputmode="decimal" autocomplete="off" placeholder="8000">
+  <label for="grade"><span data-l="bn">গ্রেড (২০২৬ খসড়া কাঠামো)</span><span data-l="en">Grade (2026 draft structure)</span></label><select id="grade"><option value="">—</option><option value="12180">গ্রেড ১ / Grade 1 (৳12,180)</option><option value="11180">গ্রেড ২ / Grade 2 (৳11,180)</option><option value="10648">গ্রেড ৩ / Grade 3 (৳10,648)</option><option value="9180">গ্রেড ৪ / Grade 4 (৳9,180)</option></select>
+  <label for="basic"><span data-l="bn">মাসিক মূল বেতন (টাকা)</span><span data-l="en">Monthly basic salary (BDT)</span></label><input id="basic" inputmode="decimal" autocomplete="off" placeholder="9180">
   <label for="extra"><span data-l="bn">মহার্ঘ / অন্তর্বর্তী ভাতা (না থাকলে ফাঁকা)</span><span data-l="en">Dearness / interim allowance (optional)</span></label><input id="extra" inputmode="decimal" autocomplete="off" placeholder="0">
   <label for="hours"><span data-l="bn">মোট ওভারটাইম ঘণ্টা</span><span data-l="en">Total overtime hours</span></label><input id="hours" inputmode="decimal" autocomplete="off" placeholder="50">
   <div class="res" aria-live="polite">
@@ -52,7 +53,7 @@
   </div>
   <p><span data-l="bn">এটি আনুমানিক হিসাব। বেতন স্লিপের সাথে মিলিয়ে নিন।</span><span data-l="en">This is an estimate. Check it against your pay slip.</span> <a href="disclaimer.html"><span data-l="bn">সতর্কীকরণ</span><span data-l="en">Disclaimer</span></a></p>
 </section>
-<section><h3><span data-l="bn">ওভারটাইম রেট কীভাবে বের হয়?</span><span data-l="en">How is the overtime rate calculated?</span></h3><p><span data-l="bn">(মূল বেতন + মহার্ঘ বা অন্তর্বর্তী ভাতা) ÷ ২০৮ × ২।</span><span data-l="en">(Basic + dearness or interim allowance) ÷ 208 × 2.</span></p><h3><span data-l="bn">বাড়িভাড়া বা যাতায়াত ভাতা কি ধরা হয়?</span><span data-l="en">Are house rent or conveyance included?</span></h3><p><span data-l="bn">না। বাড়িভাড়া, চিকিৎসা, যাতায়াত ও খাদ্য ভাতা এই হিসাবে ধরা হয় না।</span><span data-l="en">No. House rent, medical, conveyance and food allowances are not included.</span></p><h3><span data-l="bn">পিস রেটের শ্রমিকদের জন্য কি এই হিসাব?</span><span data-l="en">Does this apply to piece-rate workers?</span></h3><p><span data-l="bn">না। শ্রম আইনের ১০৮ ধারার দ্বিগুণ হারের এই নিয়ম পিস রেট ভিত্তিক শ্রমিকদের জন্য প্রযোজ্য নয়।</span><span data-l="en">No. The double-rate rule in section 108 of the Labour Act does not apply to piece-rate workers.</span></p><p><a href="index.html"><span data-l="bn">প্রতিদিনের ওভারটাইম লিখে রাখতে Overtime BD অ্যাপ নিন</span><span data-l="en">Get the Overtime BD app to record your overtime daily</span></a></p></section>
+<section><h3><span data-l="bn">ওভারটাইম রেট কীভাবে বের হয়?</span><span data-l="en">How is the overtime rate calculated?</span></h3><p><span data-l="bn">(মূল বেতন + মহার্ঘ বা অন্তর্বর্তী ভাতা) ÷ ২০৮ × ২।</span><span data-l="en">(Basic + dearness or interim allowance) ÷ 208 × 2.</span></p><h3><span data-l="bn">বাড়িভাড়া বা যাতায়াত ভাতা কি ধরা হয়?</span><span data-l="en">Are house rent or conveyance included?</span></h3><p><span data-l="bn">না। বাড়িভাড়া, চিকিৎসা, যাতায়াত ও খাদ্য ভাতা এই হিসাবে ধরা হয় না।</span><span data-l="en">No. House rent, medical, conveyance and food allowances are not included.</span></p><h3><span data-l="bn">পিস রেটের শ্রমিকদের জন্য কি এই হিসাব?</span><span data-l="en">Does this apply to piece-rate workers?</span></h3><p><span data-l="bn">না। শ্রম আইনের ১০৮ ধারার দ্বিগুণ হারের এই নিয়ম পিস রেট ভিত্তিক শ্রমিকদের জন্য প্রযোজ্য নয়।</span><span data-l="en">No. The double-rate rule in section 108 of the Labour Act does not apply to piece-rate workers.</span></p><p><a href="overtime-guide.html"><span data-l="bn">ওভারটাইম হিসাব করার নিয়ম ও সূত্র পড়ুন</span><span data-l="en">Read the overtime rules and formula</span></a></p><p><a href="index.html"><span data-l="bn">প্রতিদিনের ওভারটাইম লিখে রাখতে Overtime BD অ্যাপ নিন</span><span data-l="en">Get the Overtime BD app to record your overtime daily</span></a></p></section>
 </main>
 <footer class="site-footer landing-footer" aria-label="Website footer">
   <div class="wrap">
