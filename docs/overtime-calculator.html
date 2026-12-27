@@ -21,6 +21,14 @@
 .calc output{display:block;font-size:1.8rem;font-weight:800;color:var(--primary)}
 .calc .res{background:var(--tint);border-radius:16px;padding:16px;margin-top:18px}
 </style>
+<script>
+(function () {
+  if (window.location.hostname === "mdjahangir424.github.io") {
+    var path = window.location.pathname.replace(/^\/overtimebd(?=\/|$)/, "") || "/";
+    window.location.replace("https://overtime-bd.web.app" + path + window.location.search + window.location.hash);
+  }
+})();
+</script>
 </head>
 <body>
 <input type="radio" name="lang" id="lang-bn" class="sr" checked aria-label="বাংলা"><input type="radio" name="lang" id="lang-en" class="sr" aria-label="English"><input type="checkbox" id="menu-toggle" class="sr" aria-label="Menu">
