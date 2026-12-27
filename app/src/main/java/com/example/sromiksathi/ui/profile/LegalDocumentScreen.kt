@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.sromiksathi.core.localization.AppLanguage
 
-private const val LEGAL_BASE_URL = "https://mdjahangir424.github.io/overtimebd/"
+private const val LEGAL_BASE_URL = "https://overtime-bd.web.app/"
 
 private data class LegalDocument(val titleBn: String, val titleEn: String, val fileName: String)
 
@@ -62,16 +62,16 @@ fun LegalDocumentScreen(
                     // Only allow the four published legal documents and their
                     // landing page to navigate inside this JavaScript-enabled WebView.
                     val trustedLegalPaths = setOf(
-                        "/overtimebd/",
-                        "/overtimebd/index.html",
-                        "/overtimebd/privacy-policy.html",
-                        "/overtimebd/terms.html",
-                        "/overtimebd/disclaimer.html",
-                        "/overtimebd/delete-account.html"
+                        "/",
+                        "/index.html",
+                        "/privacy-policy.html",
+                        "/terms.html",
+                        "/disclaimer.html",
+                        "/delete-account.html"
                     )
                     val isTrustedLegalPage =
                         target.scheme == "https" &&
-                        target.host == "mdjahangir424.github.io" &&
+                        target.host == "overtime-bd.web.app" &&
                         (target.port == -1 || target.port == 443) &&
                         target.userInfo == null &&
                         target.path in trustedLegalPaths
