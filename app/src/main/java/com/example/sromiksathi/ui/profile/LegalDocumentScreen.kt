@@ -59,24 +59,17 @@ fun LegalDocumentScreen(
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val target = request.url
 
-                    // Only allow the four published legal documents and their
-                    // landing page to navigate inside this JavaScript-enabled WebView.
-                    val trustedLegalPaths = setOf(
-                        "/",
-                        "/index.html",
-                        "/privacy-policy.html",
-                        "/terms.html",
-                        "/disclaimer.html",
-                        "/delete-account.html"
-                    )
-                    val isTrustedLegalPage =
+                    // Keep every page on the official Overtime BD website inside
+                    // this WebView, not only the four legal-document URLs.
+                    // This also supports navigation to future HTML pages and redirects
+                    // on the same Firebase Hosting domain.
+                    val isTrustedWebsitePage =
                         target.scheme == "https" &&
                         target.host == "overtime-bd.web.app" &&
                         (target.port == -1 || target.port == 443) &&
-                        target.userInfo == null &&
-                        target.path in trustedLegalPaths
+                        target.userInfo == null
 
-                    if (isTrustedLegalPage) return false
+                    if (isTrustedWebsitePage) return false
 
                     if (target.scheme == "mailto") {
                         runCatching {
