@@ -1,5 +1,6 @@
 package com.example.sromiksathi.ui.profile
 
+import com.example.sromiksathi.core.util.WageBoardDefaults
 import com.example.sromiksathi.ui.components.DatePickerField
 import android.content.Context
 import android.content.Intent
@@ -212,6 +213,30 @@ fun ProfileEditorDialog(
                 item { OutlinedTextField(value = designation, onValueChange = { designation = it }, label = { Text("পদবি (যেমন: অপারেটর)") }, singleLine = true) }
                 item { OutlinedTextField(value = empId, onValueChange = { empId = it }, label = { Text("আইডি নম্বর (ঐচ্ছিক)") }, singleLine = true) }
                 item { DatePickerField(value = joiningDate, onDateSelected = { joiningDate = it; validationError = "" }, label = "যোগদানের তারিখ (DD-MM-YYYY)", language = language) }
+                item {
+                    Column {
+                        Text("২০২৬ গেজেট: গ্রেড বাছলে ন্যূনতম হার বসবে। আপনার বেতন বেশি হলে স্লিপ অনুযায়ী লিখুন।", style = MaterialTheme.typography.bodySmall)
+                        WageBoardDefaults.structure2026.grades.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pair.forEach { g ->
+                                    FilterChip(
+                                        selected = grade == g.gradeCode,
+                                        onClick = {
+                                            grade = g.gradeCode
+                                            basic = Formatters.formatEditableDecimal(g.basic)
+                                            houseRent = Formatters.formatEditableDecimal(g.houseRent)
+                                            medical = Formatters.formatEditableDecimal(g.medical)
+                                            conveyance = Formatters.formatEditableDecimal(g.conveyance)
+                                            food = Formatters.formatEditableDecimal(g.food)
+                                            validationError = ""
+                                        },
+                                        label = { Text(g.titleBn) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 item { OutlinedTextField(value = grade, onValueChange = { grade = it }, label = { Text("বেতন গ্রেড (Grade 1-4 / Custom)") }, singleLine = true) }
                 item { OutlinedTextField(value = basic, onValueChange = { basic = it; validationError = "" }, label = { Text("মূল বেতন (Basic ৳)*") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true) }
                 item { OutlinedTextField(value = houseRent, onValueChange = { houseRent = it }, label = { Text("বাড়ি ভাড়া ভাতা (৳)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true) }

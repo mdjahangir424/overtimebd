@@ -70,7 +70,7 @@ class FinancialCalculatorsTest {
         val g = WageBoardDefaults.structure2026.grades.associateBy { it.gradeCode }
         assertEquals(21500.0, g["Grade 1"]!!.announcedGross, 0.01)
         assertEquals(20000.0, g["Grade 2"]!!.announcedGross, 0.01)
-        assertEquals(19200.0, g["Grade 3"]!!.announcedGross, 0.01)
+        assertEquals(19202.0, g["Grade 3"]!!.announcedGross, 0.01)
         assertEquals(17000.0, g["Grade 4"]!!.announcedGross, 0.01)
         assertEquals("01-12-2026", WageBoardDefaults.structure2026.effectiveDate)
     }
@@ -187,8 +187,7 @@ class FinancialCalculatorsTest {
         assertEquals("2023", FinancialCalculators.inferWageStructureYear("2024-05"))
         assertEquals("2026", FinancialCalculators.inferWageStructureYear("2026-12"))
         assertEquals("2026", FinancialCalculators.inferWageStructureYear("2027-01"))
-        assertEquals("ANNOUNCED_PENDING_VERIFICATION", WageBoardDefaults.structure2026.verificationStatus)
+        assertEquals("OFFICIAL_GAZETTE", WageBoardDefaults.structure2026.verificationStatus)
         assertEquals("HISTORICAL_GAZETTE", WageBoardDefaults.structure2023.verificationStatus)
     }
 }
-

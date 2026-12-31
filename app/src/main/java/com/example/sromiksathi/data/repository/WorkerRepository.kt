@@ -516,7 +516,12 @@ class WorkerRepository(
                         titleEn = g["titleEn"] as? String ?: "",
                         announcedGross = (g["announcedGross"] as? Number)?.toDouble() ?: 0.0,
                         noteBn = g["noteBn"] as? String ?: "",
-                        noteEn = g["noteEn"] as? String ?: ""
+                        noteEn = g["noteEn"] as? String ?: "",
+                        basic = (g["basic"] as? Number)?.toDouble() ?: 0.0,
+                        houseRent = (g["houseRent"] as? Number)?.toDouble() ?: 0.0,
+                        medical = (g["medical"] as? Number)?.toDouble() ?: 0.0,
+                        conveyance = (g["conveyance"] as? Number)?.toDouble() ?: 0.0,
+                        food = (g["food"] as? Number)?.toDouble() ?: 0.0
                     )
                 }
                 WageStructureSpec(

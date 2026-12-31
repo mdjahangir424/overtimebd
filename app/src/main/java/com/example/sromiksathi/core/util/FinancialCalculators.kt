@@ -12,7 +12,12 @@ data class WageGradeSpec(
     val titleEn: String,
     val announcedGross: Double,
     val noteBn: String,
-    val noteEn: String
+    val noteEn: String,
+    val basic: Double = 0.0,
+    val houseRent: Double = 0.0,
+    val medical: Double = 0.0,
+    val conveyance: Double = 0.0,
+    val food: Double = 0.0
 )
 
 data class WageStructureSpec(
@@ -27,21 +32,20 @@ data class WageStructureSpec(
 )
 
 object WageBoardDefaults {
-    // 25 November 2026 Minimum Wage Board announced gross wages (effective 1 December 2026)
-    // Note: Basic/allowance breakdowns are NOT invented; workers enter actual slip components.
+    // Final gazette issued 29 December 2026, effective 1 December 2026
     val structure2026 = WageStructureSpec(
         id = "rmg_2026",
         yearLabel = "2026",
-        announcedDate = "25-11-2026",
+        announcedDate = "29-12-2026",
         effectiveDate = "01-12-2026",
-        verificationStatus = "ANNOUNCED_PENDING_VERIFICATION",
-        statusLabelBn = "ঘোষিত / সরকারি গেজেট যাচাইয়ের অপেক্ষায়",
-        statusLabelEn = "Announced / Pending Official Notification Verification",
+        verificationStatus = "OFFICIAL_GAZETTE",
+        statusLabelBn = "সরকারি গেজেট অনুযায়ী (কার্যকর ০১-১২-২০২৬)",
+        statusLabelEn = "Official gazette (effective 01-12-2026)",
         grades = listOf(
-            WageGradeSpec("Grade 1", "গ্রেড ১", "Grade 1", 21500.0, "ঘোষিত মোট ন্যূনতম মজুরি", "Announced minimum gross wage"),
-            WageGradeSpec("Grade 2", "গ্রেড ২", "Grade 2", 20000.0, "ঘোষিত মোট ন্যূনতম মজুরি", "Announced minimum gross wage"),
-            WageGradeSpec("Grade 3", "গ্রেড ৩", "Grade 3", 19200.0, "ঘোষিত মোট ন্যূনতম মজুরি", "Announced minimum gross wage"),
-            WageGradeSpec("Grade 4", "গ্রেড ৪", "Grade 4", 17000.0, "ঘোষিত মোট ন্যূনতম মজুরি", "Announced minimum gross wage")
+            WageGradeSpec("Grade 1", "গ্রেড ১", "Grade 1", 21500.0, "গেজেট অনুযায়ী ন্যূনতম মজুরি", "Gazetted minimum wage", 12180.0, 6090.0, 1000.0, 730.0, 1500.0),
+            WageGradeSpec("Grade 2", "গ্রেড ২", "Grade 2", 20000.0, "গেজেট অনুযায়ী ন্যূনতম মজুরি", "Gazetted minimum wage", 11180.0, 5590.0, 1000.0, 730.0, 1500.0),
+            WageGradeSpec("Grade 3", "গ্রেড ৩", "Grade 3", 19202.0, "গেজেট অনুযায়ী ন্যূনতম মজুরি", "Gazetted minimum wage", 10648.0, 5324.0, 1000.0, 730.0, 1500.0),
+            WageGradeSpec("Grade 4", "গ্রেড ৪", "Grade 4", 17000.0, "গেজেট অনুযায়ী ন্যূনতম মজুরি", "Gazetted minimum wage", 9180.0, 4590.0, 1000.0, 730.0, 1500.0)
         )
     )
 
@@ -78,7 +82,7 @@ object FinancialCalculators {
     /**
      * Infers which RMG Wage Board timeline applies to a monthKey ("YYYY-MM")
      * without inventing Basic/Allowance splits:
-     * - 2026-12 and later -> "2026" (announced effective 01-12-2026, pending official gazette verification)
+     * - 2026-12 and later -> "2026" (gazetted, effective 01-12-2026)
      * - Before 2026-12 -> "2023" (historical 2023 structure)
      */
     fun inferWageStructureYear(monthKey: String): String {
@@ -248,4 +252,3 @@ object FinancialCalculators {
             .toDouble()
     }
 }
-
