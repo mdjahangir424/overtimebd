@@ -970,6 +970,8 @@ private fun AuthenticatedAppScaffold(
 
                         composable(Routes.PROFILE_DETAILS) {
                             ProfileScreen(
+                                overtimeRecords = bundle.overtimeRecords,
+                                attendanceRecords = bundle.attendanceRecords,
                                 profile = bundle.profile,
                                 profileExistsInDb = summary.profileExistsInDb,
                                 wageStructures = wageStructures,
