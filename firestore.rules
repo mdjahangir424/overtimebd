@@ -322,7 +322,9 @@ service cloud.firestore {
                          existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)) &&
                          getAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(incoming().date)).data.recordId == recordId;
         allow delete: if isGoogleOwner(userId) && isValidId(recordId) &&
-                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(existing().date));
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(existing().date)) &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(existing().date)).data.recordId == recordId &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_date_locks/$(existing().date)).data.date == existing().date;
       }
 
       // --- PERMANENT OVERTIME DATE LOCKS ---
@@ -337,7 +339,10 @@ service cloud.firestore {
                          incoming().userId == userId &&
                          incoming().date == dateId &&
                          isValidId(incoming().recordId) &&
-                         hasValidTimestampsOnCreate(incoming());
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/overtime_records/$(incoming().recordId)) &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_records/$(incoming().recordId)).data.userId == userId &&
+                         getAfter(/databases/$(database)/documents/users/$(userId)/overtime_records/$(incoming().recordId)).data.date == dateId;
         allow update, delete: if false;
       }
 
