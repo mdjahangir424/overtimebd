@@ -1,4 +1,4 @@
-name: Publish Overtime BD update metadata and notify users
+name: Prepare Overtime BD update metadata
 
 on:
   release:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Published release tag (for example v1.1.2)'
+        description: 'Published release tag (for example v1.1.9)'
         required: true
         type: string
   push:
@@ -16,38 +16,40 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+
+concurrency:
+  group: overtimebd-release-metadata
+  cancel-in-progress: false
 
 jobs:
-  publish-update:
+  prepare-update:
     runs-on: ubuntu-latest
     env:
-      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout main branch
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
 
-      - name: Resolve release tag
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Resolve published release tag
         run: |
           if [ -z "$RELEASE_TAG" ]; then
             RELEASE_TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
-            if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
-              echo "::error::No published GitHub release was found."
-              exit 1
-            fi
-            echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
           fi
+          if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
+            echo "::error::No published GitHub release was found."
+            exit 1
+          fi
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
           echo "Using release tag: $RELEASE_TAG"
 
-      - name: Read published release and prepare update metadata
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Read release and prepare update metadata
         run: |
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json name,body,url,tagName,assets > /tmp/release.json
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json name,body,url,tagName,publishedAt,assets > /tmp/release.json
           node <<'NODE'
           const fs = require('fs');
           const release = JSON.parse(fs.readFileSync('/tmp/release.json', 'utf8'));
@@ -67,84 +69,53 @@ jobs:
             mandatory,
             release_url: release.url,
             apk_url: apk.url,
-            published_at: new Date().toISOString()
+            published_at: release.publishedAt || new Date().toISOString()
           }, null, 2) + '\n');
           console.log(`Prepared update metadata for ${version}`);
           NODE
 
-      - name: Publish update.json to GitHub Pages source
+      - name: Create or update metadata branch
+        id: metadata
         run: |
+          BRANCH="automation/update-${RELEASE_TAG//[^a-zA-Z0-9._-]/-}"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
           git add docs/update.json
           if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Update metadata is already current."
-          else
-            git commit -m "chore: publish Overtime BD update metadata for $RELEASE_TAG"
-            git push origin HEAD:main
+            exit 0
           fi
+          git commit -m "chore: publish Overtime BD update metadata for $RELEASE_TAG"
+          git push origin "HEAD:$BRANCH" --force
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Install Firebase Admin SDK
-        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
-        run: |
-          npm init -y
-          npm install --no-save firebase-admin
-
-      - name: Send Firebase topic notification
-        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON != '' }}
+      - name: Open or refresh metadata pull request
+        if: steps.metadata.outputs.changed == 'true'
         env:
-          RELEASE_NAME: ${{ github.event.release.name }}
-          RELEASE_BODY: ${{ github.event.release.body }}
+          BRANCH: ${{ steps.metadata.outputs.branch }}
         run: |
-          node <<'NODE'
-          const { initializeApp, cert } = require('firebase-admin/app');
-          const { getMessaging } = require('firebase-admin/messaging');
+          PR_NUMBER="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --json number --jq '.[0].number // empty')"
+          if [ -n "$PR_NUMBER" ]; then
+            PR_STATE="$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq '.state')"
+            if [ "$PR_STATE" = "CLOSED" ]; then
+              echo "Existing PR #$PR_NUMBER is closed; reopening it."
+              gh pr reopen "$PR_NUMBER" --repo "$GITHUB_REPOSITORY"
+            else
+              echo "Existing metadata PR #$PR_NUMBER is already available."
+            fi
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "chore: publish Overtime BD update metadata for $RELEASE_TAG" \
+              --body "## Release metadata update
 
-          async function main() {
-            const rawServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-            if (!rawServiceAccount) {
-              throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is empty.');
-            }
+          This PR updates docs/update.json from the published GitHub Release **$RELEASE_TAG**.
 
-            const serviceAccount = JSON.parse(rawServiceAccount);
-            const app = initializeApp({ credential: cert(serviceAccount) });
+          - APK URL and release URL are read from the published release.
+          - The protected main branch is not pushed to directly.
+          - The post-merge workflow sends the Firebase topic notification after this metadata is on main.
 
-            try {
-              const releaseTag = process.env.RELEASE_TAG;
-              if (!releaseTag) throw new Error('RELEASE_TAG is empty.');
-
-              const title = process.env.RELEASE_NAME || `Overtime BD ${releaseTag}`;
-              const body = (process.env.RELEASE_BODY || 'নতুন সংস্করণ ডাউনলোড করুন।')
-                .replace(/\[MANDATORY\]/ig, '')
-                .trim()
-                .slice(0, 180);
-
-              const messageId = await getMessaging(app).send({
-                topic: 'overtimebd_updates',
-                notification: {
-                  title: 'Overtime BD: নতুন আপডেট',
-                  body: `${title} — ${body}`
-                },
-                data: {
-                  type: 'app_update',
-                  version: releaseTag.replace(/^v/i, ''),
-                  release_tag: releaseTag
-                },
-                android: { priority: 'high' }
-              });
-
-              console.log('FCM message sent:', messageId);
-            } finally {
-              await app.delete();
-            }
-          }
-
-          main().catch(error => {
-            console.error('Failed to send Firebase update notification:', error);
-            process.exitCode = 1;
-          });
-          NODE
-
-      - name: Explain skipped push notification
-        if: ${{ env.FIREBASE_SERVICE_ACCOUNT_JSON == '' }}
-        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT_JSON is not configured. In-app update metadata was published, but FCM push was skipped."
+          Please review and merge to publish the in-app update metadata."
+          fi
