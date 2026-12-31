@@ -43,6 +43,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,9 +75,15 @@ import com.example.sromiksathi.core.localization.AppLanguage
 import com.example.sromiksathi.core.localization.AppStrings
 import com.example.sromiksathi.core.localization.Formatters
 import com.example.sromiksathi.core.util.WageStructureSpec
+import com.example.sromiksathi.data.model.AttendanceRecord
+import com.example.sromiksathi.data.model.AttendanceStatus
+import com.example.sromiksathi.data.model.OvertimeRecord
 import com.example.sromiksathi.data.model.WorkerProfile
 import com.example.sromiksathi.notifications.ReminderScheduler
 import com.example.ui.theme.ThemeMode
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun ProfileScreen(
@@ -101,7 +108,9 @@ fun ProfileScreen(
     onShowMessage: (String) -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
-    showSettingsSections: Boolean = true
+    showSettingsSections: Boolean = true,
+    overtimeRecords: List<OvertimeRecord> = emptyList(),
+    attendanceRecords: List<AttendanceRecord> = emptyList()
 ) {
     val context = LocalContext.current
     val language = settings.language
@@ -241,6 +250,16 @@ fun ProfileScreen(
                             }
                         }
 
+                        val filled = listOf(p.fullName, p.phoneNumber, p.factoryName, p.factoryLocation, p.designation, p.employeeId, p.joiningDate)
+                        val percent = filled.count { it.isNotBlank() } * 100 / filled.size
+                        val percentText = if (isBn) Formatters.toBanglaDigits(percent.toString()) else percent.toString()
+                        Text(
+                            text = if (isBn) "প্রোফাইল $percentText% সম্পূর্ণ" else "Profile $percentText% complete",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -280,7 +299,7 @@ fun ProfileScreen(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = Formatters.formatTaka(p.basicSalary, language),
+                                        text = if (profileExistsInDb) Formatters.formatTaka(p.basicSalary, language) else if (isBn) "যোগ করুন" else "Not set",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
@@ -345,6 +364,40 @@ fun ProfileScreen(
                                     maxLines = 1
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            item {
+                val monthKey = SimpleDateFormat("yyyy-MM", Locale.US).format(Date())
+                val monthOt = overtimeRecords.filter { it.monthKey == monthKey }
+                val minutes = monthOt.sumOf { it.totalMinutes }
+                val presentDays = attendanceRecords.count { it.monthKey == monthKey && it.status == AttendanceStatus.PRESENT.name }
+                fun digits(value: String) = if (isBn) Formatters.toBanglaDigits(value) else value
+                val hoursText = digits("%d:%02d".format(Locale.US, minutes / 60, minutes % 60))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    MonthStat(hoursText, if (isBn) "এই মাসের OT" else "OT this month", Modifier.weight(1f))
+                    MonthStat(Formatters.formatTaka(monthOt.sumOf { it.earnings }, language), if (isBn) "OT আয়" else "OT pay", Modifier.weight(1f))
+                    MonthStat(digits(presentDays.toString()), if (isBn) "হাজিরা (দিন)" else "Days present", Modifier.weight(1f))
+                }
+            }
+
+            if (profileExistsInDb) {
+                item {
+                    val other = p.medicalAllowance + p.conveyanceAllowance + p.foodAllowance + p.dearnessAllowance + p.otherAllowance
+                    Card(
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = cardBorder
+                    ) {
+                        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            SectionLabel(if (isBn) "বেতনের বিবরণ" else "Salary breakdown")
+                            SalaryLine(if (isBn) "মূল বেতন" else "Basic", Formatters.formatTaka(p.basicSalary, language))
+                            SalaryLine(if (isBn) "বাড়ি ভাড়া" else "House rent", Formatters.formatTaka(p.houseRentAllowance, language))
+                            SalaryLine(if (isBn) "অন্যান্য ভাতা" else "Other allowances", Formatters.formatTaka(other, language))
+                            HorizontalDivider()
+                            SalaryLine(if (isBn) "মোট" else "Total", Formatters.formatTaka(p.basicSalary + p.houseRentAllowance + other, language), FontWeight.Bold)
                         }
                     }
                 }
@@ -975,6 +1028,24 @@ fun ProfileScreen(
 }
 
 @Composable
+private fun MonthStat(value: String, label: String, modifier: Modifier) {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
+        Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SalaryLine(label: String, value: String, weight: FontWeight = FontWeight.Normal) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
+    }
+}
+
+@Composable
 private fun SectionLabel(text: String) {
     Text(
         text = text,
@@ -1138,6 +1209,6 @@ private fun computeInitials(fullName: String): String {
     return when {
         words.size >= 2 -> "${words.first().first().uppercaseChar()}${words[1].first().uppercaseChar()}"
         words.size == 1 -> words.first().take(2).uppercase()
-        else -> "SS"
+        else -> "?"
     }
 }
