@@ -1,0 +1,80 @@
+name: Notify Overtime BD users after update metadata merge
+
+on:
+  pull_request:
+    types: [closed]
+    paths:
+      - 'docs/update.json'
+
+permissions:
+  contents: read
+
+jobs:
+  notify-users:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout merged main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate update metadata
+        id: metadata
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const data = JSON.parse(fs.readFileSync('docs/update.json', 'utf8'));
+          if (!data.version || !data.release_url || !data.apk_url) {
+            throw new Error('docs/update.json is missing version, release_url, or apk_url.');
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,
+            `version=${data.version}\ntitle=${(data.title || `Overtime BD ${data.version}`).replace(/[\r\n]/g, ' ')}\nnotes=${(data.notes || 'নতুন সংস্করণ ডাউনলোড করুন।').replace(/[\r\n]/g, ' ').slice(0, 140)}\n`);
+          NODE
+
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin
+
+      - name: Send Firebase update notification
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          RELEASE_VERSION: ${{ steps.metadata.outputs.version }}
+          RELEASE_TITLE: ${{ steps.metadata.outputs.title }}
+          RELEASE_NOTES: ${{ steps.metadata.outputs.notes }}
+        run: |
+          node <<'NODE'
+          const { initializeApp, cert } = require('firebase-admin/app');
+          const { getMessaging } = require('firebase-admin/messaging');
+
+          async function main() {
+            const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+            if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON secret is not configured.');
+            const serviceAccount = JSON.parse(raw);
+            const app = initializeApp({ credential: cert(serviceAccount) });
+            try {
+              const version = process.env.RELEASE_VERSION;
+              const title = process.env.RELEASE_TITLE || `Overtime BD ${version}`;
+              const notes = (process.env.RELEASE_NOTES || 'নতুন সংস্করণ ডাউনলোড করুন।').slice(0, 140);
+              const messageId = await getMessaging(app).send({
+                topic: 'overtimebd_updates',
+                notification: {
+                  title: 'Overtime BD: নতুন আপডেট',
+                  body: `${title} — ${notes}`.slice(0, 240)
+                },
+                data: {
+                  type: 'app_update',
+                  version,
+                  release_tag: `v${version}`
+                },
+                android: { priority: 'high' }
+              });
+              console.log('FCM message sent:', messageId);
+            } finally {
+              await app.delete();
+            }
+          }
+          main().catch(error => {
+            console.error('Failed to send Firebase update notification:', error);
+            process.exitCode = 1;
+          });
+          NODE
